@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lecture-to-Notes Pipeline — Independent Demo · Sameena</title>
+<meta name="description" content="An independent, browser-only recreation of a lecture-to-notes workflow using a fictional lecture: transcript cleanup, glossary correction, structured output validation and export." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080b11;--panel:#101825;--panel2:#0c131e;--blue:#69a9ff;--text:#f1f5fb;--muted:#9aa8ba;--dim:#71849d;--line:rgba(183,204,232,.15);--line2:rgba(183,204,232,.27);--ok:#69d6a0;--warn:#f2c14e;--bad:#ff7b7b;--mono:'DM Mono',monospace;--display:'Space Grotesk',sans-serif;--body:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.65 var(--body);min-height:100vh;background-image:radial-gradient(ellipse at 90% 0%,rgba(34,93,164,.18),transparent 45%)}
+a{color:var(--blue)}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:40px clamp(16px,4vw,40px) 70px}
+.back{display:block;width:max-content;font:11px var(--mono);color:var(--muted);text-decoration:none;padding:7px 12px;border:1px solid var(--line);border-radius:99px;margin-bottom:28px}.back:hover{color:var(--blue);border-color:var(--blue)}
+.eyebrow{font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--blue)}
+h1{font:600 clamp(32px,5vw,56px)/1.05 var(--display);letter-spacing:-.045em;margin:14px 0 14px;max-width:900px}
+.lead{color:var(--muted);max-width:760px;font-size:15px}
+.notice{display:flex;gap:12px;align-items:flex-start;margin:22px 0 30px;padding:13px 15px;border:1px solid rgba(242,193,78,.35);background:rgba(242,193,78,.06);font-size:13px;color:#e8dcc0;max-width:900px}.notice b{font:500 10px/2 var(--mono);letter-spacing:.12em;color:var(--warn);flex:none}
+.stepper{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.stepper button{width:100%;text-align:left;padding:11px 12px;border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;gap:2px;min-height:74px;transition:border-color .2s,background .2s}
+.stepper button:hover{border-color:var(--line2)}.stepper button.on{border-color:var(--blue);background:rgba(105,169,255,.1)}
+.stepper button.done .st{color:var(--ok)}.stepper .st{font:9px var(--mono);color:var(--dim);letter-spacing:.1em}.stepper b{font:600 14px var(--display)}.stepper small{font:10px var(--mono);color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:11px 16px;background:var(--blue);color:#07111f;border:1px solid var(--blue);border-radius:5px;font-weight:700;font-size:13px}.btn:hover{background:#9bc7ff}.btn.ghost{background:transparent;color:var(--text);border-color:var(--line2)}.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{font:11px var(--mono);color:var(--muted)}.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin-right:7px;vertical-align:middle}.status.run i{background:var(--warn);box-shadow:0 0 10px var(--warn)}.status.ok i{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.panel{border:1px solid var(--line);background:var(--panel);padding:clamp(16px,2.5vw,26px)}
+.panel h2{font:600 22px var(--display);letter-spacing:-.03em;margin:6px 0 6px}.panel .desc{color:var(--muted);font-size:13px;max-width:760px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line);background:var(--panel2);padding:14px 16px;min-width:0}.box h3{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.mono{font:12.5px/1.75 var(--mono);color:#c3cfdf;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
+mark{background:rgba(105,169,255,.2);color:var(--text);border-bottom:1px solid var(--blue);padding:0 2px}del{color:var(--bad);opacity:.75}
+.file{display:flex;align-items:center;gap:14px;padding:14px;border:1px dashed var(--line2);background:var(--panel2)}.file .ic{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line2);font:11px var(--mono);color:var(--blue)}.file b{font:600 14px var(--display);display:block}.file small{font:11px var(--mono);color:var(--muted)}
+.prog{height:4px;background:var(--line);margin-top:14px;overflow:hidden}.prog span{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}td input{width:100%;background:transparent;border:1px solid var(--line);color:var(--text);padding:5px 7px;font:12px var(--mono)}td input:focus{border-color:var(--blue);outline:none}td button{background:none;border:0;color:var(--muted);font-size:16px}td button:hover{color:var(--bad)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.stats span{font:10px var(--mono);border:1px solid var(--line);padding:4px 8px;color:#c3d4e9}
+.formats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.formats button{padding:7px 13px;border:1px solid var(--line);background:transparent;font:11px var(--mono);color:var(--muted);border-radius:3px}.formats button.on{background:var(--blue);border-color:var(--blue);color:#07111f}
+.out h4{font:600 16px var(--display);margin:14px 0 6px}.out h4:first-child{margin-top:0}.out ul{padding-left:18px;color:#c3cfdf}.out li{margin:3px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.fc{perspective:800px;height:140px;border:0;background:none;padding:0;text-align:left}.fc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}.fc.flip .in{transform:rotateY(180deg)}.fc .side{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line2);background:var(--panel2);padding:14px;display:flex;flex-direction:column;justify-content:space-between}.fc .side.b{transform:rotateY(180deg);border-color:rgba(105,169,255,.45)}.fc .side b{font:600 14px/1.35 var(--display)}.fc .side p{font-size:12.5px;color:#c3cfdf}.fc small{font:9px var(--mono);color:var(--dim)}
+.q{border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;background:var(--panel2)}.q p{font-weight:600;margin-bottom:8px}.q label{display:block;font-size:13px;color:#c3cfdf;padding:4px 0;cursor:pointer}.q label.right{color:var(--ok)}.q label.wrong{color:var(--bad)}
+.vlog{list-style:none;font:12px/1.9 var(--mono)}.vlog li.ok{color:var(--ok)}.vlog li.bad{color:var(--bad)}.vlog li.info{color:var(--muted)}
+.foot{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font:11px var(--mono);color:var(--dim);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.mode{display:inline-block;font:500 9px/1 var(--mono);letter-spacing:.1em;padding:3px 6px;border-radius:3px;margin-left:6px;vertical-align:2px}.mode.live{background:rgba(105,214,160,.14);color:var(--ok);border:1px solid rgba(105,214,160,.4)}.mode.sim{background:rgba(242,193,78,.1);color:var(--warn);border:1px solid rgba(242,193,78,.35)}.mode.sample{background:rgba(154,168,186,.1);color:#c3cfdf;border:1px solid var(--line2)}
+.stepper .mode{margin:4px 0 0;align-self:flex-start}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 28px}.howto div{border:1px solid var(--line);background:var(--panel2);padding:13px 15px}.howto p{font-size:12.5px;color:var(--muted);margin-top:8px}
+.explain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.explain div{padding:12px 14px;border:1px solid var(--line);background:rgba(8,11,17,.5)}.explain h5{font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}.explain p{font-size:12.5px;color:#c3cfdf}
+.terms{display:flex;flex-wrap:wrap;gap:8px}.terms span{font:11px var(--mono);padding:5px 9px;border:1px solid var(--line)}.terms .ok{color:var(--ok);border-color:rgba(105,214,160,.4)}.terms .bad{color:var(--warn);border-color:rgba(242,193,78,.45)}
+.callout{font-size:12.5px;color:#e8dcc0;border-left:2px solid var(--warn);padding:8px 12px;background:rgba(242,193,78,.06);margin:0 0 16px}
+@media(max-width:900px){.howto,.explain{grid-template-columns:1fr}}
+@media(max-width:900px){.stepper{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.stepper{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../#/work/lecture-to-notes-platform">← Back to case study</a>
+  <span class="eyebrow">Independent demo · Speech-to-notes pipeline</span>
+  <h1>From lecture recording to validated study notes</h1>
+  <p class="lead">A browser-only walkthrough of the general workflow behind an AI lecture-to-notes platform. It follows a fictional 80-second lecture excerpt through six stages. Each stage is labelled to show whether it really runs here, is simulated, or uses pre-written sample output.</p>
+  <div class="notice"><b>NOTICE</b><span>Independent portfolio demonstration, written from scratch. It does not use any company code, prompts, data or design, and it is not connected to any AI service. The lecture is fictional.</span></div>
+
+  <div class="howto">
+    <div><span class="mode live">LIVE</span><p>Real code runs in your browser on the sample text: transcript cleanup, glossary correction, term check, schema validation and file downloads.</p></div>
+    <div><span class="mode sim">SIMULATED</span><p>Shows what the step does in a real system, without doing it. Nothing is uploaded and no audio is processed.</p></div>
+    <div><span class="mode sample">PRE-WRITTEN</span><p>Fixed sample content standing in for an AI model’s output. It is the same every time and does not change when you edit anything.</p></div>
+  </div>
+  <ol class="stepper" id="stepper"></ol>
+  <div class="bar">
+    <button class="btn" id="runAll">▶ Run full pipeline</button>
+    <button class="btn ghost" id="reset">Reset</button>
+    <span class="status" id="status"><i></i>Idle. Run the pipeline or open any stage.</span>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+
+  <div class="foot"><span>Built by Sameena Sulthana as an independent recreation · fictional data only</span><a href="../#projects">Portfolio ↗</a></div>
+</div>
+
+<script>
+/* ---------- Fictional sample data (written for this demo) ---------- */
+const FILE = { name: 'intro-neural-networks-lecture-03-excerpt.mp4', size: '9.4 MB', duration: '00:01:20' };
+
+const RAW = `[00:00:02] Um, okay so so today we we are going to look at how a neural network actually learns.
+[00:00:09] Uh, last time we covered the the perceptron and the sig moid function.
+[00:00:15] So, you know, a network makes a prediction in the forward pass, right?
+[00:00:21] Then we compute the loss, basically how wrong the prediction is, using cross and tropy for classification.
+[00:00:30] Um, to reduce the loss we use gradient descent. The learning rate controls the step size, like, how big each update is.
+[00:00:41] The gradients themselves come from back prop agation, which applies the chain rule layer by layer.
+[00:00:50] Uh, one problem with sig moid is vanishing gradients in in deep networks.
+[00:00:58] That's why most hidden layers today use rail you activations instead.
+[00:01:06] You know, if the learning rate is too high the loss can actually diverge.
+[00:01:12] Okay, and to avoid over fitting we will use drop out and a validation set next week.`;
+
+const DEFAULT_GLOSSARY = [
+  { find: 'sig moid', replace: 'sigmoid' },
+  { find: 'cross and tropy', replace: 'cross-entropy' },
+  { find: 'back prop agation', replace: 'backpropagation' },
+  { find: 'rail you', replace: 'ReLU' },
+  { find: 'over fitting', replace: 'overfitting' },
+  { find: 'drop out', replace: 'dropout' },
+];
+
+/* Pre-written “LLM output” — structured JSON per format, validated below. */
+const OUTPUTS = {
+  short_notes: {
+    format: 'short_notes', title: 'How a Neural Network Learns',
+    sections: [
+      { heading: 'Training loop', points: ['Forward pass produces a prediction.', 'Loss measures how wrong it is (cross-entropy for classification).', 'Gradient descent updates weights to reduce loss.'] },
+      { heading: 'Gradients', points: ['Computed with backpropagation.', 'Backpropagation applies the chain rule layer by layer.'] },
+      { heading: 'Practical notes', points: ['Learning rate sets step size; too high can make loss diverge.', 'Sigmoid suffers from vanishing gradients in deep networks.', 'ReLU is the common hidden-layer activation.', 'Dropout and a validation set help prevent overfitting (next lecture).'] },
+    ],
+  },
+  flashcards: {
+    format: 'flashcards', title: 'Neural Network Training — Flashcards',
+    cards: [
+      { front: 'What does the loss function measure?', back: 'How wrong the model’s prediction is.' },
+      { front: 'Which loss is typical for classification?', back: 'Cross-entropy.' },
+      { front: 'How are gradients computed?', back: 'Backpropagation, using the chain rule layer by layer.' },
+      { front: 'What does the learning rate control?', back: 'The size of each gradient-descent update.' },
+      { front: 'Why is ReLU preferred over sigmoid in hidden layers?', back: 'Sigmoid causes vanishing gradients in deep networks.' },
+      { front: 'Name two ways to tackle overfitting.', back: 'Dropout and monitoring a validation set.' },
+    ],
+  },
+  quiz: {
+    format: 'quiz', title: 'Quick Check — Lecture 3',
+    questions: [
+      { q: 'What happens if the learning rate is too high?', options: ['Training becomes slower', 'The loss can diverge', 'Gradients vanish', 'Nothing changes'], answer: 1 },
+      { q: 'Backpropagation is based on which rule?', options: ['Bayes’ rule', 'Product rule of probability', 'The chain rule', 'L’Hôpital’s rule'], answer: 2 },
+      { q: 'Which activation is linked to vanishing gradients?', options: ['ReLU', 'Sigmoid', 'Linear (identity)', 'None of these'], answer: 1 },
+    ],
+  },
+};
+
+/* Minimal schema definitions (mirrors the idea of Pydantic models). */
+const SCHEMAS = {
+  short_notes: { title: 'string', sections: ['array', { heading: 'string', points: ['array', 'string'] }] },
+  flashcards: { title: 'string', cards: ['array', { front: 'string', back: 'string' }] },
+  quiz: { title: 'string', questions: ['array', { q: 'string', options: ['array', 'string'], answer: 'number' }] },
+};
+
+/* ---------- Real processing in the browser ---------- */
+// Whitespace is matched with [ \t] (never \s) so cleanup can't merge separate lines.
+const FILLERS = /,?[ \t]*\bright\?|\b(?:um+|uh+|you know|basically|okay)\b,?[ \t]*|\blike,[ \t]*/gi;
+function cleanTranscript(raw) {
+  const log = { timestamps: 0, fillers: 0, repeats: 0 };
+  let t = raw.replace(/\[\d{2}:\d{2}:\d{2}\][ \t]*/g, () => (log.timestamps++, ''));
+  t = t.replace(FILLERS, (m) => (log.fillers++, /right\?/i.test(m) ? '.' : ''));
+  t = t.replace(/\b(\w+)((?:[ \t]+)\1\b)+/gi, (m, w) => (log.repeats++, w));
+  t = t.split('\n').map((l) => l.replace(/^[\s,.;]+/, '').replace(/[ \t]{2,}/g, ' ').trim().replace(/^\w/, (c) => c.toUpperCase())).filter(Boolean).join('\n');
+  return { text: t, log };
+}
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function applyGlossary(text, glossary) {
+  let html = esc(text), plain = text, hits = [];
+  glossary.filter((g) => g.find.trim() && g.replace.trim()).forEach((g) => {
+    const re = new RegExp(`\\b${reEsc(g.find.trim())}\\b`, 'gi');
+    const n = (plain.match(re) || []).length;
+    if (n) hits.push(`${g.find} → ${g.replace} ×${n}`);
+    plain = plain.replace(re, g.replace);
+    html = html.replace(new RegExp(`\\b${reEsc(esc(g.find.trim()))}\\b`, 'gi'), `<mark>${esc(g.replace)}</mark>`);
+  });
+  return { plain, html, hits };
+}
+function validate(obj, schema, path = '$', errs = []) {
+  for (const [k, rule] of Object.entries(schema)) {
+    const v = obj == null ? undefined : obj[k], p = `${path}.${k}`;
+    if (v === undefined) { errs.push(`${p}: field required`); continue; }
+    if (Array.isArray(rule)) {
+      if (!Array.isArray(v)) { errs.push(`${p}: expected array`); continue; }
+      if (!v.length) errs.push(`${p}: must not be empty`);
+      v.forEach((item, i) => typeof rule[1] === 'string'
+        ? (typeof item !== rule[1] && errs.push(`${p}[${i}]: expected ${rule[1]}`))
+        : validate(item, rule[1], `${p}[${i}]`, errs));
+    } else if (typeof v !== rule) errs.push(`${p}: expected ${rule}, got ${typeof v}`);
+    else if (rule === 'string' && !v.trim()) errs.push(`${p}: must not be blank`);
+  }
+  return errs;
+}
+
+/* ---------- UI state ---------- */
+const STAGES = [
+  ['upload', 'Upload', 'storage', 'sim'],
+  ['transcribe', 'Transcribe', 'speech-to-text', 'sample'],
+  ['clean', 'Clean', 'fillers · repeats', 'live'],
+  ['glossary', 'Glossary', 'term correction', 'live'],
+  ['generate', 'Generate', 'structured output', 'sample'],
+  ['validate', 'Validate & export', 'schema · download', 'live'],
+];
+const MODE_LABEL = { live: 'LIVE', sim: 'SIMULATED', sample: 'PRE-WRITTEN' };
+const modeTag = (m) => `<span class="mode ${m}">${MODE_LABEL[m]}</span>`;
+/* Plain-language explanation shown under every stage. */
+const EXPLAIN = {
+  upload: ['The browser asks the server for permission, receives a short-lived signed link, and sends the file straight to cloud storage.', 'Shows a fictional file and an animated progress bar. No file is selected or sent anywhere.', 'Lecture videos are large. Uploading straight to storage keeps the app’s server fast and avoids long, fragile requests.'],
+  transcribe: ['The audio track is extracted, long recordings are split into pieces, a speech-to-text model transcribes each piece, and the text is joined back in order.', 'Shows a pre-written transcript that copies typical speech-to-text mistakes. No audio is processed.', 'Raw transcripts contain fillers, stutters and misheard technical words. The next two stages exist to fix these.'],
+  clean: ['Rule-based code removes timestamps, filler words and repeated words before any AI model sees the text.', 'Runs real cleanup code on the sample transcript. The counts below are computed live.', 'Cleaner input gives better AI output and uses fewer tokens, which keeps the cost down.'],
+  glossary: ['A course-specific list maps how terms are misheard to their correct spelling, and only exact phrase matches are replaced.', 'Runs real correction code. Edit, add or delete a row and the transcript updates instantly.', 'A wrong term such as “rail you” instead of “ReLU” would be copied into the notes. Fixing it here is cheap and predictable.'],
+  generate: ['The cleaned transcript is sent to a language model, which returns the chosen format as structured data (JSON) instead of free text.', 'The notes, flashcards and quiz are pre-written samples. Only the term check above is live: it compares the notes with your current transcript.', 'Structured data can be checked automatically and turned into PDF or Word files, mind maps and other formats reliably.'],
+  validate: ['The output is checked against a schema (required fields, correct types, no empty lists) before anything is shown, and failed output is retried.', 'Runs real schema checks. The malformed button breaks the sample on purpose so you can see a rejection. The demo does not retry; it just reports the failure.', 'AI models occasionally return broken or incomplete output. Validation stops it from reaching the user as a broken document.'],
+};
+const explainBox = (id) => { const [a, b, c] = EXPLAIN[id]; return `<div class="explain"><div><h5>In a real system</h5><p>${a}</p></div><div><h5>In this demo</h5><p>${b}</p></div><div><h5>Why it matters</h5><p>${c}</p></div></div>`; };
+/* Key terms the notes rely on, used for the live term check. */
+const KEY_TERMS = ['sigmoid', 'cross-entropy', 'backpropagation', 'ReLU', 'overfitting', 'dropout', 'gradient descent', 'learning rate'];
+function termCheck() {
+  const tx = corrected().plain.toLowerCase();
+  const out = JSON.stringify(OUTPUTS[S.format]).toLowerCase();
+  return KEY_TERMS.filter((t) => out.includes(t.toLowerCase())).map((t) => ({ t, ok: tx.includes(t.toLowerCase()) }));
+}
+const S = { stage: 0, done: new Set(), glossary: DEFAULT_GLOSSARY.map((g) => ({ ...g })), format: 'short_notes', running: false, flipped: new Set(), quiz: {} };
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+const cleaned = () => cleanTranscript(RAW);
+const corrected = () => applyGlossary(cleaned().text, S.glossary);
+
+function setStatus(text, cls = '') { const el = $('status'); el.className = `status ${cls}`; el.innerHTML = `<i></i>${text}`; }
+function renderStepper() {
+  $('stepper').innerHTML = STAGES.map(([id, label, sub, mode], i) => `<li><button type="button" class="${S.stage === i ? 'on' : ''} ${S.done.has(i) ? 'done' : ''}" data-i="${i}" aria-current="${S.stage === i ? 'step' : 'false'}"><span class="st">${S.done.has(i) ? '✓ DONE' : String(i + 1).padStart(2, '0')}</span><b>${label}</b><small>${sub}</small>${modeTag(STAGES[i][3])}</button></li>`).join('');
+  $('stepper').querySelectorAll('button').forEach((b) => b.onclick = () => { if (!S.running) { S.stage = +b.dataset.i; render(); } });
+}
+
+const VIEWS = {
+  upload: () => `<span class="eyebrow">Stage 01</span>${modeTag('sim')}<h2>Upload the recording</h2>
+    <p class="desc">The first step gets the recording into cloud storage. Here a fictional file stands in for it, and nothing leaves your browser.</p>
+    <div class="file"><div class="ic">MP4</div><div><b>${FILE.name}</b><small>${FILE.size} · ${FILE.duration}</small></div></div>
+    <div class="prog"><span id="up" style="width:${S.done.has(0) ? 100 : 0}%"></span></div>
+    <div class="stats"><span>file type: video/mp4 (fictional)</span><span>length: 1 min 20 s</span></div>${explainBox('upload')}`,
+  transcribe: () => `<span class="eyebrow">Stage 02</span>${modeTag('sample')}<h2>Speech-to-text transcript</h2>
+    <p class="desc">This pre-written raw transcript contains the kinds of errors speech recognition typically makes: filler words (“um”, “you know”), repeated words (“the the”) and misheard technical terms (“rail you” for ReLU).</p>
+    <div class="box"><h3><span>Raw transcript (sample)</span><span>${RAW.split(/\s+/).length} words</span></h3><div class="mono">${esc(RAW)}</div></div>${explainBox('transcribe')}`,
+  clean: () => { const c = cleaned(); return `<span class="eyebrow">Stage 03</span>${modeTag('live')}<h2>Transcript cleanup</h2>
+    <p class="desc">Simple, predictable rules remove timestamps, filler phrases and stuttered repeats. Note that misheard terms like “sig moid” are still wrong at this point. The glossary fixes those next.</p>
+    <div class="grid2"><div class="box"><h3><span>Before</span></h3><div class="mono">${esc(RAW)}</div></div>
+    <div class="box"><h3><span>After</span><span>${c.text.split(/\s+/).length} words</span></h3><div class="mono">${esc(c.text)}</div></div></div>
+    <div class="stats"><span>${c.log.timestamps} timestamps removed</span><span>${c.log.fillers} fillers removed</span><span>${c.log.repeats} repeats collapsed</span></div>${explainBox('clean')}`; },
+  glossary: () => { const g = corrected(); return `<span class="eyebrow">Stage 04 · editable</span>${modeTag('live')}<h2>Course glossary correction</h2>
+    <p class="desc">Each row says how a term was misheard and what it should be. Only whole-phrase matches are replaced, so unrelated words are never touched. Try deleting the “rail you” row, then open Generate to see the term check flag it. This is a lookup table, not retrieval-augmented generation (RAG): there are no embeddings or vector search.</p>
+    <div class="grid2"><div class="box"><h3><span>Glossary</span><span>${S.glossary.length} terms</span></h3>
+      <table><thead><tr><th>Heard as</th><th>Correct term</th><th></th></tr></thead><tbody>
+      ${S.glossary.map((r, i) => `<tr><td><input data-i="${i}" data-k="find" value="${esc(r.find)}" aria-label="Heard as"></td><td><input data-i="${i}" data-k="replace" value="${esc(r.replace)}" aria-label="Correct term"></td><td><button data-del="${i}" aria-label="Remove term">×</button></td></tr>`).join('')}
+      </tbody></table><div class="bar" style="margin:12px 0 0"><button class="btn ghost" id="addRow">+ Add term</button><button class="btn ghost" id="resetG">Restore defaults</button></div></div>
+    <div class="box"><h3><span>Corrected transcript</span><span>${g.hits.length} rules matched</span></h3><div class="mono" id="corr">${g.html}</div></div></div>
+    <div class="stats" id="hits">${g.hits.map((h) => `<span>${esc(h)}</span>`).join('') || '<span>no replacements</span>'}</div>${explainBox('glossary')}`; },
+  generate: () => { const o = OUTPUTS[S.format]; return `<span class="eyebrow">Stage 05</span>${modeTag('sample')}<h2>Generate structured learning content</h2>
+    <p class="callout">The notes, flashcards and quiz below are pre-written samples, not live AI output, and they do not change when you edit the glossary. No AI model is called on this page.</p>
+    <p class="desc">Three example formats are shown. Switching format reuses the same transcript, so in a real system the audio would not need to be transcribed again.</p>
+    <div class="box" style="margin-bottom:14px"><h3><span>Live term check: are the notes’ key terms in your current transcript?</span>${modeTag('live')}</h3><div class="terms">${termCheck().map(({ t, ok }) => `<span class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '⚠'} ${esc(t)}${ok ? '' : ': not in transcript'}</span>`).join('')}</div></div>
+    <div class="formats" role="tablist">${Object.keys(OUTPUTS).map((f) => `<button role="tab" aria-selected="${S.format === f}" class="${S.format === f ? 'on' : ''}" data-f="${f}">${f.replace('_', ' ')}</button>`).join('')}</div>
+    <div class="grid2"><div class="box out"><h3><span>Rendered preview</span><span>${esc(o.title)}</span></h3>${renderOutput(o)}</div>
+    <div class="box"><h3><span>Structured JSON</span></h3><div class="mono">${esc(JSON.stringify(o, null, 2))}</div></div></div>${explainBox('generate')}`; },
+  validate: () => `<span class="eyebrow">Stage 06</span>${modeTag('live')}<h2>Validate, then export</h2>
+    <p class="desc">The structured output is checked against a schema (required fields, correct types, no empty lists), similar to what Pydantic models do in Python. Use “Validate malformed output” to see a broken result being rejected.</p>
+    <div class="formats">${Object.keys(OUTPUTS).map((f) => `<button class="${S.format === f ? 'on' : ''}" data-f="${f}">${f.replace('_', ' ')}</button>`).join('')}</div>
+    <div class="grid2"><div class="box"><h3><span>Validation log</span></h3><ul class="vlog" id="vlog"></ul>
+      <div class="bar" style="margin:14px 0 0"><button class="btn ghost" id="vGood">Validate sample output</button><button class="btn ghost" id="vBad">Validate malformed output</button></div></div>
+    <div class="box"><h3><span>Export</span></h3><p class="desc" style="margin-bottom:12px">Download the validated sample. Files are created in your browser. A real system would also render PDF or Word documents.</p>
+      <div class="bar" style="margin:0"><button class="btn" id="dlMd">Download .md</button><button class="btn ghost" id="dlJson">Download .json</button><button class="btn ghost" id="dlTx">Corrected transcript .txt</button></div></div></div>${explainBox('validate')}`,
+};
+
+function renderOutput(o) {
+  if (o.format === 'short_notes') return o.sections.map((s) => `<h4>${esc(s.heading)}</h4><ul>${s.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('');
+  if (o.format === 'flashcards') return `<div class="cards">${o.cards.map((c, i) => `<button class="fc ${S.flipped.has(i) ? 'flip' : ''}" data-card="${i}" aria-label="Flip card ${i + 1}"><div class="in"><div class="side"><b>${esc(c.front)}</b><small>TAP TO FLIP</small></div><div class="side b"><p>${esc(c.back)}</p><small>ANSWER</small></div></div></button>`).join('')}</div>`;
+  return o.questions.map((q, qi) => `<div class="q"><p>${qi + 1}. ${esc(q.q)}</p>${q.options.map((op, oi) => { const pick = S.quiz[qi]; const cls = pick === undefined ? '' : oi === q.answer ? 'right' : pick === oi ? 'wrong' : ''; return `<label class="${cls}"><input type="radio" name="q${qi}" data-q="${qi}" data-o="${oi}" ${pick === oi ? 'checked' : ''}> ${esc(op)}</label>`; }).join('')}</div>`).join('');
+}
+
+function runValidation(obj, label) {
+  const errs = validate(obj, SCHEMAS[obj.format] || SCHEMAS[S.format]);
+  const lines = [`<li class="info">→ validating ${esc(label)} against ${S.format} schema</li>`];
+  if (!errs.length) lines.push('<li class="ok">✓ all required fields present</li><li class="ok">✓ types match schema</li><li class="ok">✓ no empty lists or blank text</li><li class="ok">✓ passed: safe to render</li>');
+  else { errs.forEach((e) => lines.push(`<li class="bad">✗ ${esc(e)}</li>`)); lines.push('<li class="info">→ rejected: not rendered. A real pipeline would request a new generation; this demo stops here.</li>'); }
+  $('vlog').innerHTML = lines.join('');
+  return !errs.length;
+}
+function malformed() {
+  const o = JSON.parse(JSON.stringify(OUTPUTS[S.format]));
+  if (o.format === 'short_notes') { delete o.title; o.sections[0].points = 'not-a-list'; }
+  if (o.format === 'flashcards') { o.cards[1].back = ''; delete o.cards[2].front; }
+  if (o.format === 'quiz') { o.questions[0].answer = 'B'; o.questions[2].options = []; }
+  return o;
+}
+function toMarkdown(o) {
+  if (o.format === 'short_notes') return `# ${o.title}\n\n` + o.sections.map((s) => `## ${s.heading}\n` + s.points.map((p) => `- ${p}`).join('\n')).join('\n\n');
+  if (o.format === 'flashcards') return `# ${o.title}\n\n` + o.cards.map((c, i) => `**Q${i + 1}. ${c.front}**\n\nA: ${c.back}`).join('\n\n');
+  return `# ${o.title}\n\n` + o.questions.map((q, i) => `${i + 1}. ${q.q}\n` + q.options.map((op, j) => `   ${'abcd'[j]}) ${op}${j === q.answer ? '  ✓' : ''}`).join('\n')).join('\n\n');
+}
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+const footer = '\n\n---\nGenerated by an independent portfolio demo from a fictional lecture.';
+
+function bind() {
+  const p = $('panel');
+  p.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { S.format = b.dataset.f; render(); });
+  p.querySelectorAll('[data-card]').forEach((b) => b.onclick = () => { const i = +b.dataset.card; S.flipped.has(i) ? S.flipped.delete(i) : S.flipped.add(i); b.classList.toggle('flip'); });
+  p.querySelectorAll('[data-q]').forEach((r) => r.onchange = () => { S.quiz[r.dataset.q] = +r.dataset.o; render(); });
+  p.querySelectorAll('td input').forEach((inp) => inp.oninput = () => {
+    S.glossary[inp.dataset.i][inp.dataset.k] = inp.value;
+    const g = corrected(); $('corr').innerHTML = g.html;
+    $('hits').innerHTML = g.hits.map((h) => `<span>${esc(h)}</span>`).join('') || '<span>no replacements</span>';
+  });
+  p.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { S.glossary.splice(+b.dataset.del, 1); render(); });
+  if ($('addRow')) $('addRow').onclick = () => { S.glossary.push({ find: '', replace: '' }); render(); p.querySelector('tbody tr:last-child input')?.focus(); };
+  if ($('resetG')) $('resetG').onclick = () => { S.glossary = DEFAULT_GLOSSARY.map((g) => ({ ...g })); render(); };
+  if ($('vGood')) { $('vGood').onclick = () => runValidation(OUTPUTS[S.format], 'sample output'); $('vBad').onclick = () => runValidation(malformed(), 'malformed output'); runValidation(OUTPUTS[S.format], 'sample output'); }
+  if ($('dlMd')) {
+    $('dlMd').onclick = () => download(`${S.format}.md`, toMarkdown(OUTPUTS[S.format]) + footer, 'text/markdown');
+    $('dlJson').onclick = () => download(`${S.format}.json`, JSON.stringify(OUTPUTS[S.format], null, 2), 'application/json');
+    $('dlTx').onclick = () => download('corrected-transcript.txt', corrected().plain + footer, 'text/plain');
+  }
+}
+function render() { renderStepper(); $('panel').innerHTML = VIEWS[STAGES[S.stage][0]](); bind(); }
+
+$('runAll').onclick = async () => {
+  if (S.running) return; S.running = true; $('runAll').disabled = true; S.done.clear();
+  const msgs = ['Simulating upload…', 'Loading sample transcript…', 'Cleaning transcript (live)…', 'Applying glossary (live)…', 'Loading sample notes…', 'Validating output (live)…'];
+  for (let i = 0; i < STAGES.length; i++) {
+    S.stage = i; render(); setStatus(`Job running · ${msgs[i]}`, 'run');
+    if (i === 0) for (let w = 0; w <= 100; w += 10) { const u = $('up'); if (u) u.style.width = w + '%'; await sleep(70); }
+    else await sleep(900);
+    S.done.add(i); renderStepper();
+  }
+  S.running = false; $('runAll').disabled = false; render();
+  setStatus('Walkthrough complete · sample output validated and ready to download', 'ok');
+};
+$('reset').onclick = () => { if (S.running) return; Object.assign(S, { stage: 0, done: new Set(), glossary: DEFAULT_GLOSSARY.map((g) => ({ ...g })), format: 'short_notes', flipped: new Set(), quiz: {} }); setStatus('Idle. Run the pipeline or open any stage.'); render(); };
+render();
+</script>
+</body>
+</html>

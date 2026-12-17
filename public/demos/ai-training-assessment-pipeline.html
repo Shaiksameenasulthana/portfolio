@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Task Evaluation &amp; Proctored Mock Test — Independent Demo · Sameena</title>
+<meta name="description" content="A browser-only recreation of an AI task-evaluation pipeline and a proctored mock-test lifecycle. Fictional text and questions, sample AI output, no company code." />
+<style>
+:root{--bg:#080b11;--panel:#101825;--in:#0b121c;--blue:#69a9ff;--text:#f1f5fb;--muted:#9aa8ba;--line:rgba(183,204,232,.18);--ok:#69d6a0;--warn:#f2c14e;--bad:#ff7b7b;--vio:#b79bff;--mono:ui-monospace,Menlo,Consolas,monospace;--body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6fa;--panel:#fff;--in:#eef2f8;--blue:#1a5fd0;--text:#121a28;--muted:#4b5a70;--line:rgba(20,40,80,.18);--ok:#12805a;--warn:#946200;--bad:#c23232;--vio:#6a3fd0}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.6 var(--body);padding:32px clamp(16px,4vw,40px) 60px}
+.wrap{max-width:1180px;margin:0 auto}a{color:var(--blue)}button,select,textarea,input{font:inherit;color:inherit}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.back{font:12px var(--mono);color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:inline-block;margin-bottom:22px}
+.eyebrow{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:clamp(26px,4.2vw,42px);line-height:1.12;letter-spacing:-.03em;margin:8px 0 10px;max-width:860px}
+.lead{color:var(--muted);max-width:780px}
+.notice{margin:18px 0 20px;padding:12px 14px;border:1px solid rgba(242,193,78,.4);background:rgba(242,193,78,.07);font-size:13px;max-width:960px}
+.notice b,.ill b{color:var(--warn);font:11px var(--mono);letter-spacing:.1em;margin-right:8px}
+.ill{margin:6px 0 10px;padding:8px 12px;border:1px dashed rgba(242,193,78,.45);font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:8px 0 18px}
+.tab{background:none;border:1px solid transparent;border-bottom:0;padding:9px 14px;cursor:pointer;font-size:13px;color:var(--muted)}.tab[aria-selected=true]{color:var(--text);border-color:var(--line);background:var(--panel)}
+.pane[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card h2{font-size:16px}.card h3{font-size:14px}
+h3.sec{font-size:20px;margin:22px 0 4px;letter-spacing:-.02em}
+textarea,input[type=text],input[type=number],select{background:var(--in);border:1px solid var(--line);padding:7px 9px;width:100%}
+textarea{font:12px/1.5 var(--mono);min-height:170px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}.row select,.row input[type=number]{width:auto}
+.btn{border:1px solid var(--line);background:transparent;padding:7px 12px;font-size:13px;cursor:pointer}.btn:hover:not(:disabled){border-color:var(--blue)}.btn.on{border-color:var(--blue);color:var(--blue)}.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.sm{padding:4px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font:11px var(--mono);color:var(--muted);font-weight:400}
+.s{font:11px var(--mono);padding:2px 8px;border:1px solid currentColor;border-radius:99px;white-space:nowrap;display:inline-block}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.blue{color:var(--blue)}.vio{color:var(--vio)}
+.box{border:1px solid var(--line);background:var(--in);padding:10px 12px;font-size:13px}
+.log{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px}.log li{border-left:2px solid var(--line);padding:2px 10px}
+.log li.ok{border-color:var(--ok)}.log li.bad{border-color:var(--bad)}.log li.warn{border-color:var(--warn)}.log li.blue{border-color:var(--blue)}.log li span{color:var(--muted)}.log li,.log li.ok,.log li.bad,.log li.warn,.log li.blue{color:var(--text)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px var(--mono);color:var(--muted)}.steps b{color:var(--text);border:1px solid var(--line);padding:3px 8px;font-weight:400}
+.note{font-size:12px;color:var(--muted)}
+.meter{height:8px;background:var(--in);border:1px solid var(--line)}.meter i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}.meter.w i{background:var(--warn)}
+.tag{font:10px var(--mono);letter-spacing:.06em;padding:1px 6px;border:1px solid currentColor;margin-right:6px;white-space:nowrap;display:inline-block}
+.bar{height:6px;background:var(--in);border:1px solid var(--line);margin-top:3px}.bar i{display:block;height:100%;background:var(--blue)}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.stages .btn.done{color:var(--ok)}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--in);padding:9px 12px;margin-bottom:6px;cursor:pointer}.opt.sel{border-color:var(--blue);color:var(--blue)}.opt:disabled{opacity:.6;cursor:not-allowed}
+.pal{display:flex;gap:5px;flex-wrap:wrap}.pal i{font:11px var(--mono);font-style:normal;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line)}.pal i.a{border-color:var(--ok);color:var(--ok)}.pal i.k{border-color:var(--warn);color:var(--warn)}.pal i.c{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cam{width:150px;height:96px;border:1px solid var(--line);background:linear-gradient(135deg,var(--in),var(--panel));display:grid;place-items:center;font:10px var(--mono);color:var(--muted);position:relative;text-align:center}.cam:before{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9;padding:16px}.dlg[hidden]{display:none}.dlg>div{background:var(--panel);border:1px solid var(--line);padding:20px;max-width:460px;width:100%;display:flex;flex-direction:column;gap:10px}
+.code{font:12px/1.5 var(--mono);min-height:150px}
+pre.out{font:12px/1.5 var(--mono);background:var(--in);border:1px solid var(--line);padding:8px 10px;white-space:pre-wrap;max-height:160px;overflow:auto}
+.big{font-size:34px;font-weight:600;letter-spacing:-.03em}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:2px 10px;font-size:12px}.kv span{color:var(--muted);font-family:var(--mono)}
+details{border:1px solid var(--line);padding:6px 10px;background:var(--in)}summary{cursor:pointer;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../#/work/ai-training-assessment">← Back to case study</a>
+<span class="eyebrow">Independent demo · Training &amp; assessment AI</span>
+<h1>How an AI grader stays consistent, and how a proctored mock test runs from Start to stored report</h1>
+<p class="lead">Part 1 walks a fictional task write-up through the full evaluation pipeline: upload checks, background job, fingerprint cache, relevance guard, topic research, rubric scoring, weighted result, feedback, saving, retry. Part 2 plays a whole mock test: start, question preparation, system and identity checks, a timed exam with a code editor, three layers of proctoring, auto-save, results, storage and reports. Part 3 maps where every piece of data lives.</p>
+<div class="notice"><b>FICTIONAL</b>No AI model, camera, microphone, file upload or network call is used. Write-ups, questions and candidates are invented, “AI scores” are pre-written sample output, and the rubric weights, thresholds, limits and timings are my own illustrative recreation. No company code, prompts, rubrics, thresholds or data are used. Nothing leaves your browser.</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-t="p1">1 · Task evaluation</button>
+  <button class="tab" role="tab" aria-selected="false" data-t="p2">2 · Mock test lifecycle</button>
+  <button class="tab" role="tab" aria-selected="false" data-t="p3">3 · Where data lives</button>
+</div>
+
+<!-- ===================== PART 1 ===================== -->
+<div class="pane" id="p1">
+<div class="steps"><b>Upload checks</b>→<b>Background job</b>→<b>Read text</b>→<b>Fingerprint &amp; cache</b>→<b>Relevance guard</b>→<b>Topic research</b>→<b>Code applicable?</b>→<b>Rubric scoring</b>→<b>Weighted result</b>→<b>Feedback</b>→<b>Save</b></div>
+<br>
+<div class="grid">
+  <section class="card" aria-labelledby="a1">
+    <h2 id="a1">1 · Submission</h2>
+    <div class="row"><label>Task <select id="task"><option value="Containerise a small web app with Docker">Containerise a small web app with Docker</option><option value="General document">General document (generic task name)</option></select></label></div>
+    <div class="row" id="sc"></div>
+    <textarea id="doc" spellcheck="false" aria-label="Fictional task write-up"></textarea>
+    <div class="row">
+      <label>File type <select id="ft"><option>pdf</option><option>docx</option><option>xlsx</option><option>png</option><option>exe</option></select></label>
+      <label>Size (MB) <input id="fs" type="number" value="1.2" min="0" max="20" step="0.1" style="width:80px"></label>
+      <label><input type="checkbox" id="inb" checked> Student is active in the task’s batch</label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="llm" checked> Scoring model available</label>
+      <label><input type="checkbox" id="srch" checked> Search service available</label>
+      <label><input type="checkbox" id="fail"> Force a crash during saving</label>
+    </div>
+    <div class="row"><button class="btn pri" id="run">Submit &amp; evaluate</button><button class="btn" id="rsub">Resubmit (edit file)</button><button class="btn" id="retry" disabled>Retry failed evaluation</button><button class="btn" id="clr">Clear caches</button></div>
+    <p class="note">Things to try: submit twice (one submission per task, so use Resubmit). Evaluate the same text again after resubmitting to see a <b>cache hit</b>; change a word and see a miss; change only case or punctuation and still hit. Pick the résumé, the too-short note, an image or a .exe. Switch off the model to see the labelled rule-based fallback. Tick “crash” to see a failed record and Retry.</p>
+  </section>
+  <section class="card" aria-labelledby="a2">
+    <h2 id="a2">2 · What the student sees, and what the job does</h2>
+    <div class="box" id="reply">No submission yet.</div>
+    <div class="meter" aria-hidden="true"><i id="pg"></i></div>
+    <div class="note" id="pgl"></div>
+    <ul class="log" id="trace" aria-live="polite"><li><span>Submit to see each stage.</span></li></ul>
+  </section>
+</div>
+<section class="card" aria-labelledby="a3">
+  <h2 id="a3">3 · Result, as each role sees it</h2>
+  <div class="row" id="vtabs"><button class="btn on" data-v="stu">Student: result page</button><button class="btn" data-v="tr">Trainer: batch table</button><button class="btn" data-v="rec">Saved record</button><button class="btn" data-v="rub">Rubric &amp; weights</button></div>
+  <div id="res"><p class="note">Run an evaluation first.</p></div>
+</section>
+</div>
+
+<!-- ===================== PART 2 ===================== -->
+<div class="pane" id="p2" hidden>
+<div class="stages" id="stg"></div>
+<div class="split">
+  <div id="main"></div>
+  <aside class="card" aria-labelledby="bs">
+    <h2 id="bs">Behind the scenes</h2>
+    <p class="note">Every client call, service action and stored write, newest first.</p>
+    <div class="row"><span class="tag blue">CLIENT</span><span class="tag vio">ASSESSMENT SVC</span><span class="tag ok">DOC DB</span><span class="tag warn">OBJECT STORE</span><span class="tag bad">SQL</span></div>
+    <ul class="log" id="bsl" aria-live="polite" style="max-height:560px;overflow:auto"></ul>
+  </aside>
+</div>
+</div>
+
+<!-- ===================== PART 3 ===================== -->
+<div class="pane" id="p3" hidden>
+<div class="card">
+<h2>Where each piece of data lives</h2>
+<p class="note"><b class="ok">DOCUMENTED</b> = described in the project documentation. <b class="warn">ILLUSTRATIVE</b> = a generic design I show for completeness; the real internals sit in a separate assessment service whose details are not part of this page.</p>
+<table>
+<tr><th>Data</th><th>Where</th><th>When written</th><th>Status</th></tr>
+<tr><td>Uploaded task document</td><td>Object storage (reference kept on the submission record)</td><td>On upload</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Submission + evaluation record (status, progress, 7 scores, result, feedback, model label)</td><td>Relational database</td><td>Pending on upload; updated by the job; saved or marked failed at the end</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Extracted document text</td><td>Memory only, never saved</td><td>—</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Topic research</td><td>In-memory cache keyed by normalised topic, size-capped</td><td>First time a topic is evaluated</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Question set for a test</td><td>Assessment service store (a generated test document; answer key kept server-side)</td><td>When Start is pressed</td><td class="warn">ILLUSTRATIVE</td></tr>
+<tr><td>Test ID, session ID, first question</td><td>Returned by the assessment service to the browser</td><td>When Start is pressed</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Each answer + time taken</td><td>Sent to the assessment service as it is submitted</td><td>Every submit / skip</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>In-progress session snapshot (question, time left, answers, violations)</td><td>Saved by the service, restored on reload; cleared on submit or termination</td><td>Every 30 s and on tab close</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Violations / strikes</td><td>Reported to the service, which keeps its own strike counter</td><td>When detected</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Final mock-test result (section scores, overall %, message)</td><td>Document database, results collection</td><td>When the test completes or is terminated</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>PDF report</td><td>Object storage; the app hands out a temporary link (valid 1 hour)</td><td>After completion</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Per-student overall results</td><td>Relational table kept up to date by a change-stream listener on the result collections</td><td>When a new result document appears</td><td class="ok">DOCUMENTED</td></tr>
+<tr><td>Trainer / mentor reports</td><td>Same results, behind a batch-ownership check</td><td>On view</td><td class="ok">DOCUMENTED</td></tr>
+</table>
+<p class="note">Why three stores: relational data for records and relationships, a document database for flexible AI and test output, and object storage for big files, so each store fits its data.</p>
+</div>
+</div>
+</div>
+
+<div class="dlg" id="dlg" hidden><div role="dialog" aria-modal="true" aria-labelledby="dt"><h3 id="dt"></h3><div id="db"></div><div class="row" id="da"></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* tabs */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));['p1','p2','p3'].forEach(p=>$(p).hidden=p!==b.dataset.t)});
+function dialog(title,html,actions){$('dt').textContent=title;$('db').innerHTML=html;$('da').innerHTML='';actions.forEach(([l,f,c])=>{const b=document.createElement('button');b.className='btn '+(c||'');b.textContent=l;b.onclick=()=>{$('dlg').hidden=true;f&&f()};$('da').appendChild(b)});$('dlg').hidden=false}
+
+/* =====================================================================
+   PART 1 · TASK EVALUATION  (all numbers below are ILLUSTRATIVE config)
+   ===================================================================== */
+const CFG={
+  names:['Title','Objective','Tools / software','Steps with screenshots','Code / commands','Explanation','Conclusion'],
+  withCode:[5,5,5,45,20,15,5], noCode:[5,5,5,65,0,15,5],
+  bands:[[85,'Excellent'],[70,'Good'],[55,'Satisfactory'],[0,'Poor']], pass:55,
+  minWords:15, maxBytesMB:5, readable:['pdf','docx'], allowed:['pdf','doc','docx','xls','xlsx','jpg','png'],
+  pagesPerWords:500, minRelevantRatio:.5, softRatio:.3, softWords:100, aiRejectConf:.7,
+  stages:[[10,'processing','Downloading document'],[20,'processing','Extracting content'],[25,'checking','Checking cache'],[30,'processing','Checking relevance'],[40,'researching','Getting topic context'],[45,'processing','Detecting code applicability'],[55,'analyzing','AI analysis'],[80,'evaluating','Calculating scores'],[85,'reporting','Generating feedback'],[95,'saving','Saving'],[100,'completed','Complete']]
+};
+const RUBRIC=[
+ ['Title','A specific title that matches the task. Vague or missing scores low.'],
+ ['Objective','A clear aim in a couple of sentences. One vague line scores low.'],
+ ['Tools / software','The tools used, named with some detail.'],
+ ['Steps with screenshots','Several distinct steps, each backed by screenshot evidence. Carries the largest weight, because it shows the work was really done.'],
+ ['Code / commands','Complete, commented code. Marked not applicable when a task needs none.'],
+ ['Explanation','Explains why, not only what.'],
+ ['Conclusion','A real summary, not a bare heading.']
+];
+const SC={
+ full:{label:'Complete write-up',scores:[90,85,85,85,80,80,80],S:['Clear, specific title and a well-stated objective.','Each step has a screenshot, so the work is easy to verify.','Code is commented line by line.'],W:['The explanation could say why a layered image build is faster.','Tools are listed without versions.'],R:['Add versions of the tools used.','Add one sentence on what failed and how it was fixed.'],text:`Title: Containerise a small web app with Docker
+Objective: Package a small Python web app into a Docker image and run it as a container, so it behaves the same on any machine.
+Tools: Docker Desktop, Python 3, a text editor, the terminal.
+Steps:
+1. Wrote a minimal web app and listed its dependencies. [screenshot]
+2. Wrote a Dockerfile that installs dependencies and starts the app. [screenshot]
+3. Built the image with docker build. [screenshot]
+4. Ran the container and mapped a port. [screenshot]
+5. Opened the app in a browser to confirm it responds. [screenshot]
+Code: Dockerfile and the build and run commands, with comments on each line.
+Explanation: The image bundles the runtime and dependencies, so the app no longer depends on what is installed on the host.
+Conclusion: The app now runs identically in any environment that has Docker.`},
+ nocode:{label:'No code needed',scores:[85,80,80,80,-1,75,75],S:['Concepts are mapped clearly in the diagram.','Good comparison with virtual machines.','Steps are evidenced with screenshots.'],W:['Only three steps, so the work is thin.','Conclusion is a single line.'],R:['Add a worked example of one instruction.','Expand the conclusion.'],text:`Title: Containerise a small web app with Docker
+Objective: Describe the container workflow and identify where each Docker concept fits.
+Tools: Docker Desktop, a diagramming tool.
+Steps:
+1. Drew the image, container and registry relationship. [screenshot]
+2. Listed what each Dockerfile instruction does. [screenshot]
+3. Compared containers with virtual machines. [screenshot]
+Code: Not applicable for this task.
+Explanation: Containers share the host kernel, which is why they start quickly and stay small compared with virtual machines.
+Conclusion: Containers package an app and its dependencies into a portable unit.`},
+ wrong:{label:'Wrong document (résumé)',text:`CAREER OBJECTIVE
+Motivated graduate seeking a challenging role in a growing organisation.
+Date of birth: 01 Jan 2000
+Skills: communication, teamwork, time management, leadership
+Declaration: I hereby declare that the above information is true to the best of my knowledge.
+References available on request.`},
+ short:{label:'Too short',text:`Title: Docker task
+Done. See attached.`}
+};
+let cur='full',cache=new Map(),topicCache=new Map(),subs=new Map(),last=null,lastInputs=null,busy=false,subbed=false;
+const norm=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const hash=t=>{let h=2166136261;for(const c of norm(t)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(16).padStart(8,'0')}; // demo hash only, not the real algorithm
+const topicKey=t=>norm(t.replace(/^\d+[_\s-]*/,'').replace(/\btask\b/gi,'')).replace(/\s+/g,' ');
+const rate=s=>CFG.bands.find(b=>s>=b[0])[1];
+function pickSc(k){cur=k;$('doc').value=SC[k].text;document.querySelectorAll('#sc .btn').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+$('sc').innerHTML=Object.entries(SC).map(([k,v])=>`<button class="btn" data-k="${k}">${v.label}</button>`).join('');
+$('sc').onclick=e=>{if(e.target.dataset.k)pickSc(e.target.dataset.k)};
+$('clr').onclick=()=>{cache.clear();topicCache.clear();$('trace').innerHTML='<li><span>Result cache and topic cache cleared.</span></li>'};
+document.querySelectorAll('#vtabs .btn').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('#vtabs .btn').forEach(x=>x.classList.toggle('on',x===b));renderRes()});
+let view='stu',L=[];
+const addL=(c,h,d)=>{L.push(`<li class="${c}"><b>${h}</b> <span>${d}</span></li>`);$('trace').innerHTML=L.join('')};
+function prog(i,label){const [p,st,step]=CFG.stages[i];$('pg').style.width=p+'%';$('pgl').textContent=`${p}% · status: ${st} · ${label||step}`;if(last)Object.assign(last,{progress:p,status:st,step:label||step})}
+
+function uploadChecks(){
+  const ft=$('ft').value,mb=+$('fs').value,t=$('doc').value.trim();
+  L=[];$('trace').innerHTML='';
+  if(!t&&['pdf','docx'].includes(ft)){addL('bad','Upload · required data','No file content. Refused.');return null}
+  addL('ok','Upload · student exists','Student ID resolved.');
+  if(!$('inb').checked){addL('bad','Upload · batch access','Refused: this task is not assigned to the student’s batch.');return null}
+  addL('ok','Upload · batch access','Task belongs to a batch where the student is active.');
+  if(subbed){addL('warn','Upload · one submission only','Refused: already submitted. Use Resubmit (update) instead.');return null}
+  if(!CFG.allowed.includes(ft)){addL('bad','Upload · file type',`Refused: .${ft} is not an allowed type (allowed: ${CFG.allowed.join(', ')}).`);return null}
+  if(mb>CFG.maxBytesMB){addL('bad','Upload · file size',`Refused: ${mb} MB is over the ${CFG.maxBytesMB} MB limit.`);return null}
+  addL('ok','Upload · type and size',`.${ft}, ${mb} MB accepted.`);
+  return {ft,mb,t};
+}
+async function evaluate(inp,isRetry){
+  if(busy)return;
+  const {ft,mb}=inp; let t=inp.t;
+  // duplicate-job guard
+  if(last&&(last.status==='processing'||last.evalStatus==='completed')&&!isRetry){addL('warn','Trigger','Latest evaluation already completed or running: no duplicate job started.');return}
+  busy=true;$('run').disabled=$('rsub').disabled=$('retry').disabled=true;
+  last={status:'pending',progress:0,evalStatus:'pending'};
+  addL('ok','Save file',`Stored in object storage (${mb} MB). Submission record created with status “pending”.`);
+  $('reply').innerHTML='<b class="ok">Immediate reply:</b> evaluation_status = <code>evaluating</code>. The upload request has already returned; the work below runs in a background worker.';
+  addL('ok','Trigger','Background worker started. Student is not blocked.');
+  const t0=performance.now(),task=$('task').value,generic=norm(task)==='general document';
+  const model=$('llm').checked,search=$('srch').checked;
+  try{
+    prog(0);await sleep(280);
+    // read
+    prog(1);await sleep(260);
+    if(!CFG.readable.includes(ft)){t=''}
+    const words=(t.match(/\S+/g)||[]).length,shots=(t.match(/\[screenshot\]/gi)||[]).length,pages=Math.max(1,Math.round(words/CFG.pagesPerWords));
+    addL(words?'ok':'warn','Read text',CFG.readable.includes(ft)?`${words} words, ${shots} screenshots counted, about ${pages} page(s). Text stays in memory only.`:`.${ft} has no readable text (only PDF, Word and text are read) → 0 words.`);
+    // fingerprint & cache
+    prog(2);await sleep(220);
+    const h=hash(t);addL('ok','Fingerprint',`lower-case, strip symbols and extra spaces, hash → <code>${h}</code> (demo hash)`);
+    if(cache.has(h)){addL('warn','Cache','HIT: identical content was graded before. Reused the saved result, no model call. Saved with model label “cached”.');
+      const r={...cache.get(h),modelUsed:'cached',cached:true};await finish(r,t0,h,words,shots,pages,task);return}
+    addL('ok','Cache','MISS: new content, continue.');
+    // relevance
+    prog(3);await sleep(300);
+    const rel=relevance(t,words,task,generic,model);rel.log.forEach(x=>addL(...x));
+    if(!rel.ok){const r={rejected:true,reason:rel.reason,total:0,rating:'not-related',scores:[0,0,0,0,0,0,0],w:CFG.withCode,passed:false,S:[],W:[rel.reason],R:['Upload the document that matches the task.'],modelUsed:'none',codeApplicable:true};
+      addL('bad','Result','Saved with score 0, rating “not-related”, passed = No. No model call, no web search.');await finish(r,t0,h,words,shots,pages,task);return}
+    // topic research
+    prog(4);await sleep(300);
+    let ctx=null;const key=topicKey(task);
+    if(!search){addL('warn','Topic research','Search service unavailable: evaluation continues without web context.')}
+    else if(topicCache.has(key)){ctx=topicCache.get(key);addL('warn','Topic research',`Topic cache HIT for “${key}”. Everyone on this topic is judged against the same background.`)}
+    else{ctx={best:'(sample) containers package an app with its runtime; keep images small; pin versions',concepts:'(sample) image, container, registry, port mapping',tools:['Docker','Python','Git']};
+      if(topicCache.size>=50)topicCache.delete(topicCache.keys().next().value);topicCache.set(key,ctx);addL('ok','Topic research',`Two searches (best practices, key concepts) → trimmed text + expected tools [${ctx.tools.join(', ')}]. Cached as “${key}” (cache is size-capped; oldest dropped).`)}
+    // code applicability
+    prog(5);await sleep(220);
+    const na=/code[^\n]*:\s*(not applicable|n\/a|none|no code)/i.test(t);
+    addL(na?'warn':'ok','Code applicability',na?'Code section says not applicable: that criterion is skipped and its weight moves to the steps criterion.':'Code section present: scored with its own weight.');
+    // scoring
+    prog(6);await sleep(450);
+    let sc,fb,modelUsed;
+    if(model){
+      const base=SC[cur==='wrong'||cur==='short'?'full':cur];sc=[...base.scores];if(na)sc[4]=-1;else if(sc[4]<0)sc[4]=80;
+      fb={S:base.S,W:base.W,R:base.R};modelUsed=search?'llm+search':'llm';
+      addL('ok','AI scoring',`Sample output (pre-written). A real run sends the text (first part only), word and screenshot counts, topic context, expected tools and the rubric to a model with fixed settings (no randomness, fixed seed) and requires structured JSON back: 7 scores with feedback, plus strengths, weaknesses and recommendations. Scores are clamped to 0–100; “not applicable” stays −1.`);
+    }else{
+      sc=ruleScore(t,words,shots,na);fb=null;modelUsed=search?'rule-based+search':'rule-based-fallback';
+      addL('warn','Fallback scoring','Model unavailable: simple rule-based scores from the text and screenshot count. Less accurate, so the record is labelled “'+modelUsed+'”.');
+    }
+    // weighted
+    prog(7);await sleep(260);
+    const w=na?CFG.noCode:CFG.withCode,total=sc.reduce((a,s,i)=>a+(s<0?0:s*w[i]/100),0);
+    addL('ok','Weighted result',`The application (not the model) computes Σ score × weight = ${total.toFixed(1)} → ${rate(total)} → ${total>=CFG.pass?'passed':'not passed'}.`);
+    // feedback
+    prog(8);await sleep(220);
+    if(!fb){fb={S:[],W:[],R:[]};sc.forEach((s,i)=>{if(s<0)return;if(s>=75)fb.S.push(`${CFG.names[i]} is strong (${s}).`);if(s<60)fb.W.push(`${CFG.names[i]} is weak (${s}).`);if(s<70)fb.R.push(`Improve ${CFG.names[i].toLowerCase()}.`)});addL('ok','Feedback','Model gave none, so strengths (≥75), weaknesses (<60) and recommendations (<70) are generated from the scores.')}
+    else addL('ok','Feedback','Strengths, weaknesses and recommendations taken from the model reply; an executive summary is composed from counts and scores.');
+    const r={scores:sc,w,total,rating:rate(total),passed:total>=CFG.pass,S:fb.S,W:fb.W,R:fb.R,modelUsed,codeApplicable:!na};
+    if($('fail').checked){prog(9);await sleep(250);throw new Error('simulated database error while saving')}
+    cache.set(h,{...r});
+    await finish(r,t0,h,words,shots,pages,task);
+  }catch(e){
+    last={...last,evalStatus:'failed',status:'failed',error:e.message,result:null};
+    addL('bad','Failed',`${esc(e.message)}. A “failed” record with the error message is saved, so the student can press Retry. Nothing was cached.`);
+    $('reply').innerHTML='<b class="bad">Status: failed.</b> The student sees a Retry button.';$('pgl').textContent='failed';
+    $('retry').disabled=false;subbed=true;busy=false;$('run').disabled=$('rsub').disabled=false;renderRes();
+  }
+}
+async function finish(r,t0,h,words,shots,pages,task){
+  const idx=r.rejected?9:9;prog(idx);await sleep(200);prog(10);
+  last={...last,evalStatus:'completed',status:'completed',progress:100,result:r,secs:((performance.now()-t0)/1000),h,words,shots,pages,task};
+  addL('ok','Save','Evaluation row saved; submission marked “evaluated”.');
+  $('reply').innerHTML=`<b class="ok">Status: completed.</b> ${r.rejected?'Rejected as not related.':'Score '+r.total.toFixed(1)+' · '+esc(r.rating)}`;
+  subbed=true;busy=false;$('run').disabled=$('rsub').disabled=false;$('retry').disabled=true;renderRes();
+}
+function relevance(t,words,task,generic,model){
+  const log=[],low=t.toLowerCase();
+  const ok=(m)=>({ok:true,log:[...log,['ok','Relevance guard',m]]}),no=(m,reason)=>({ok:false,reason:reason||m,log:[...log,['bad','Relevance guard',m]]});
+  if(generic)return ok('Generic task name: relevance check skipped.');
+  if(words<CFG.minWords)return no(`Rejected: only ${words} words (minimum ${CFG.minWords}).`,'Document has too little content.');
+  const kw=norm(task).split(' ').filter(w=>w.length>3),hit=kw.filter(w=>norm(t).includes(w)).length,ratio=kw.length?hit/kw.length:0;
+  const resume=['career objective','date of birth','declaration','references available','hereby declare'].filter(k=>low.includes(k)).length;
+  const other=['dear sir','invoice','amount due','yours sincerely','cover letter'].filter(k=>low.includes(k)).length;
+  if(model){
+    const bad=resume>=2||other>=2,good=ratio>=CFG.minRelevantRatio;
+    const conf=bad?.95:good?.9:.4,related=!bad&&good;
+    log.push(['ok','Relevance · AI check',`Sample reply → related: ${related&&conf>.5}, confidence ${conf}. ${bad&&conf>=CFG.aiRejectConf?'Not related with high confidence: reject.':good?'Related: accept.':'Unsure: fall back to keyword rules.'}`]);
+    if(bad&&conf>=CFG.aiRejectConf)return no('Rejected by AI check: looks like a résumé or unrelated letter.','The document does not match the task (looks like a résumé or other letter).');
+    if(good)return ok(`Accepted by AI check (${hit}/${kw.length} task keywords also present).`);
+  }else log.push(['warn','Relevance · AI check','Model unavailable: using keyword rules only.']);
+  log.push(['ok','Relevance · keywords',`${hit}/${kw.length} task keywords found.`]);
+  if(resume>=3)return no('Rejected: 3 or more résumé phrases found.','The document looks like a résumé, not a task write-up.');
+  if(other>=2)return no('Rejected: cover-letter or invoice phrases found.','The document looks like a letter or invoice.');
+  const tech=/\b(aws|docker|python|git|kubernetes|sql|linux)\b/i.test(t)&&/\b(aws|docker|python|git|kubernetes|sql|linux)\b/i.test(task);
+  if(ratio>=CFG.minRelevantRatio||tech||(ratio>=CFG.softRatio&&words>=CFG.softWords))return ok('Accepted: enough keyword overlap, a matching technology word, or partial overlap with a substantial document.');
+  return no(`Rejected: only ${hit}/${kw.length} task keywords found.`,'The document does not appear to be about this task.');
+}
+function ruleScore(t,words,shots,na){
+  const low=t.toLowerCase(),has=k=>low.includes(k);
+  return [has('title')?75:45,has('objective')||has('aim')?70:40,has('tools')?70:40,Math.min(100,30+(has('steps')?20:0)+Math.min(40,shots*8)),na?-1:(has('code')?65:35),Math.min(80,30+Math.round(words/6)),has('conclusion')?65:30];
+}
+$('run').onclick=()=>{const inp=uploadChecks();if(inp)evaluate(inp)};
+$('rsub').onclick=()=>{
+  if(!subbed){L=[];addL('warn','Resubmit','Nothing to resubmit yet. Submit first.');return}
+  const inp=(()=>{subbed=false;const r=uploadChecks();if(!r)subbed=true;return r})();if(!inp)return;
+  addL('blue','Resubmit','Old file removed from storage, status back to pending, old evaluation row deleted, so the new run starts clean.');
+  last=null;evaluate(inp);
+};
+$('retry').onclick=()=>{L=[];addL('blue','Retry','Retry pressed: job runs again for the same submission.');$('fail').checked=false;const t=$('doc').value;last=null;evaluate({ft:$('ft').value,mb:+$('fs').value,t},true)};
+function renderRes(){
+  const el=$('res');if(!last||!last.result&&last.evalStatus!=='failed'){el.innerHTML='<p class="note">Run an evaluation first.</p>';return}
+  if(last.evalStatus==='failed'){el.innerHTML=`<div class="box"><b class="bad">FAILED</b> · ${esc(last.error)}<br><span class="note">Student view: “Evaluation failed” with a Retry button.</span></div>`;return}
+  const r=last.result,col=r.rejected?'bad':r.total>=85?'ok':r.total>=CFG.pass?'blue':'bad';
+  if(view==='stu'){
+    const rows=r.rejected?'':r.scores.map((s,i)=>`<div><div class="row" style="justify-content:space-between"><span>${CFG.names[i]} <span class="note">${s<0?'':'weight '+r.w[i]+'%'}</span></span><b>${s<0?'N/A':s}</b></div><div class="bar"><i style="width:${s<0?0:s}%"></i></div></div>`).join('');
+    el.innerHTML=`<div class="row"><span class="big ${col}">${r.total.toFixed(1)}</span><span class="s ${col}">${esc(String(r.rating).toUpperCase())}</span><span class="s ${r.passed?'ok':'bad'}">${r.passed?'PASSED':'NOT PASSED'}</span></div>
+    ${r.rejected?`<p class="bad"><b>Rejected:</b> ${esc(r.reason)}</p>`:`<h3>Criteria breakdown</h3><div style="display:grid;gap:8px">${rows}</div>${r.codeApplicable?'':'<p class="note">Code is not applicable here, so its weight moved to the steps criterion.</p>'}`}
+    <div class="grid" style="margin-top:8px"><div class="box"><b class="ok">Strengths</b><ul style="padding-left:18px">${(r.S.length?r.S:['—']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><b class="bad">Weaknesses</b><ul style="padding-left:18px">${(r.W.length?r.W:['—']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <div class="box"><b class="blue">Recommendations</b><ul style="padding-left:18px">${(r.R.length?r.R:['—']).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <p class="note">Rating bands, pass mark and weights are illustrative. Model label on this record: <code>${esc(r.modelUsed)}</code>.</p>`;
+  }else if(view==='tr'){
+    const me=r.total.toFixed(1);
+    el.innerHTML=`<div class="row"><label>Batch <select><option>Batch A (my batch)</option><option disabled>Batch Z (another trainer)</option></select></label><label>Session <select><option>Session 4</option></select></label><label>Task <select><option>${esc(last.task)}</option></select></label></div>
+    <table><tr><th>Student</th><th>Task</th><th>Status</th><th>Score</th><th>Passed</th><th>Rating</th></tr>
+    <tr><td>Student 1 (you)</td><td>${esc(last.task)}</td><td>evaluated</td><td>${me}</td><td>${r.passed?'Yes':'No'}</td><td>${esc(r.rating)}</td></tr>
+    <tr><td>Student 2</td><td>${esc(last.task)}</td><td>evaluated</td><td>78.0</td><td>Yes</td><td>${esc(rate(78))}</td></tr>
+    <tr><td>Student 3</td><td>${esc(last.task)}</td><td>pending</td><td>—</td><td>—</td><td>—</td></tr></table>
+    <p class="note">The page loads the trainer’s batches, then sessions, then results. In the backend a trainer sees only batches where they are the trainer, and results are limited to that batch’s students. Every view is written to a log. Mentors get the same view for their own batches. Sample rows 2 and 3 are invented.</p>`;
+  }else if(view==='rec'){
+    el.innerHTML=`<table><tr><th>Field group</th><th>Value for this run</th></tr>
+    <tr><td>Links</td><td>student, submission, task = ${esc(last.task)}, document name</td></tr>
+    <tr><td>Document facts</td><td>content fingerprint <code>${last.h}</code>, ${last.words} words, ~${last.pages} page(s), ${last.shots} screenshots</td></tr>
+    <tr><td>Progress</td><td>status <code>${last.status}</code>, ${last.progress}%, step “${esc(last.step||'Complete')}”, error: none</td></tr>
+    <tr><td>7 scores</td><td>${r.rejected?'all 0':r.scores.map((s,i)=>CFG.names[i]+' '+(s<0?'N/A':s)).join(' · ')}</td></tr>
+    <tr><td>Code &amp; weights</td><td>code applicable: ${r.codeApplicable?'yes':'no'} · weight profile: ${r.codeApplicable?'with-code':'without-code'}</td></tr>
+    <tr><td>Result</td><td>overall ${r.total.toFixed(1)} · rating ${esc(r.rating)} · passed ${r.passed?'yes':'no'}</td></tr>
+    <tr><td>Feedback</td><td>strengths ${r.S.length}, weaknesses ${r.W.length}, recommendations ${r.R.length}, plus an executive summary</td></tr>
+    <tr><td>Technical</td><td>model label <code>${esc(r.modelUsed)}</code> (llm+search · llm · rule-based+search · rule-based-fallback · cached · none) · processing ${last.secs.toFixed(1)} s</td></tr></table>
+    <p class="note">Generic field names, not the real schema. The extracted text is never part of this record.</p>`;
+  }else{
+    el.innerHTML=`<table><tr><th>#</th><th>Criterion</th><th>With code</th><th>No code</th><th>What the scorer looks for</th></tr>${RUBRIC.map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>${CFG.withCode[i]}%</td><td>${CFG.noCode[i]}%</td><td>${x[1]}</td></tr>`).join('')}</table>
+    <p class="note">Weights, bands and pass mark are illustrative values from a config block at the top of this file. The model returns a 0–100 score per criterion; the application does the weighted arithmetic, so the result is repeatable and auditable. Ratings: ${CFG.bands.map(b=>b[1]+' ≥ '+b[0]).join(', ').replace(', Poor ≥ 0',', otherwise Poor')}. Pass ≥ ${CFG.pass}.</p>`;
+  }
+}
+pickSc('full');
+
+/* =====================================================================
+   PART 2 · MOCK TEST LIFECYCLE
+   ===================================================================== */
+const MCFG={warnLimit:3,navLimit:3,srvLimit:3,saveEvery:5,realSaveEvery:30,secs:{aptitude:25,mcq:20,coding:90},real:{dev:'Aptitude 9×120 s · Theory 9×120 s · Coding 5×300 s ≈ 61 min',non_dev:'Aptitude 10×120 s · MCQ 20×75 s ≈ 45 min'},
+  levels:[[90,'Excellent'],[80,'Very Good'],[70,'Good'],[40,'Average'],[0,'Needs Improvement']]};
+const BANK={
+ aptitude:[
+  {q:'A train covers 120 km in 2 hours. At the same speed, how far does it travel in 5 hours?',o:['240 km','300 km','360 km','200 km'],a:1},
+  {q:'What comes next: 2, 6, 12, 20, ?',o:['28','30','32','26'],a:1},
+  {q:'If 40% of a number is 80, the number is:',o:['160','200','320','120'],a:1}],
+ theory:[
+  {q:'Which HTTP method is normally used to create a new resource in a REST API?',o:['GET','POST','DELETE','HEAD'],a:1},
+  {q:'Which data structure gives average O(1) lookup by key?',o:['Linked list','Hash map','Sorted array','Stack'],a:1},
+  {q:'What does a database index mainly improve?',o:['Speed of matching reads','Disk size','Write speed in every case','Network latency'],a:0}],
+ mcq:[
+  {q:'Which file format is best for sharing a read-only document?',o:['PDF','PSD','MP3','EXE'],a:0},
+  {q:'A spreadsheet cell shows #####. The most likely reason is:',o:['The column is too narrow','The file is corrupt','The formula is wrong','No internet'],a:0},
+  {q:'Which email field sends a copy that every recipient can see?',o:['BCC','CC','Subject','Reply-to'],a:1}],
+ coding:[{q:'Read n on the first line and n integers on the second. Print the sum of the even numbers.',visible:[['5\n1 2 3 4 5','6'],['3\n2 4 6','12']],hidden:[['1\n7','0'],['4\n-2 -4 1 3','-6'],['6\n10 20 30 1 1 1','60']]}]
+};
+const STARTER={javascript:`// INPUT holds the whole input text\nconst lines = INPUT.trim().split('\\n');\nconst n = parseInt(lines[0]);\nconst nums = lines[1].split(' ').map(Number);\n// write your solution\nconsole.log(0);`,python:`# Demo: only JavaScript runs live in this page.\nn = int(input())\nnums = list(map(int, input().split()))\nprint(0)`,java:`// Demo: only JavaScript runs live in this page.\n`,cpp:`// Demo: only JavaScript runs live in this page.\n`,c:`// Demo: only JavaScript runs live in this page.\n`,typescript:`// Demo: only JavaScript runs live in this page.\n`,go:`// Demo: only JavaScript runs live in this page.\n`};
+const STAGES=['1 · Start & question prep','2 · Instructions & checks','3 · Exam','4 · Results','5 · Storage & reports'];
+let M;
+function T(tag,msg){const c={CLIENT:'blue','ASSESSMENT SVC':'vio','DOC DB':'ok','OBJECT STORE':'warn',SQL:'bad'}[tag];M.trace.unshift(`<li class="${c}"><span class="tag ${c}">${tag}</span>${msg}</li>`);M.trace=M.trace.slice(0,60);$('bsl').innerHTML=M.trace.join('')}
+function newM(){clearInterval(M&&M.tick);clearInterval(M&&M.saver);M={stage:0,reached:0,type:'dev',course:'Backend Fundamentals',trace:[],prepDone:false,checks:{net:'ok',fs:'ok',mic:'ok',cam:'ok'},face:'match',faceRes:null,consent:false,qs:[],cur:0,ans:{},stat:{},took:{},seen:new Set([0]),locked:{},qLeft:0,elapsed:0,warn:{cam:0,nav:0,srv:0},ended:false,reason:'',snap:null,saves:0,lastSave:null,paused:false,fs:true,codeOut:'',lang:'javascript',result:null,tick:null,saver:null,codeSrc:{},ranTests:{},stored:null,secLog:[]};$('bsl').innerHTML='';renderStages();renderMain()}
+function renderStages(){$('stg').innerHTML=STAGES.map((s,i)=>`<button class="btn ${M.stage===i?'on':''} ${i<M.reached?'done':''}" data-s="${i}" ${i>M.reached?'disabled':''}>${s}</button>`).join('')+'<button class="btn" id="mreset">Reset</button>';$('stg').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(M.stage===2&&!M.ended&&+b.dataset.s!==2){return}M.stage=+b.dataset.s;renderStages();renderMain()});$('mreset').onclick=newM}
+function go(s){M.stage=s;M.reached=Math.max(M.reached,s);renderStages();renderMain()}
+function renderMain(){[renderStart,renderChecks,renderExam,renderResults,renderStore][M.stage]()}
+
+/* ---- stage 1 ---- */
+function renderStart(){
+  const m=$('main');
+  m.innerHTML=`<section class="card"><h2>Mock Tests home → Start</h2>
+  <p class="note">The home page shows an introduction and four information cards (fixed text, not read from the database), then a Start button. Pressing Start opens the Start page, which first asks the service whether this student is a developer or non-developer; if the student is not found, they are treated as non-developer.</p>
+  <div class="row"><label>Student type returned <select id="ty"><option value="dev">dev (Aptitude → Theory → Coding)</option><option value="non_dev">non_dev (Aptitude → MCQ)</option></select></label><label>Course <select id="co"><option>Backend Fundamentals</option><option>Office &amp; Communication Skills</option></select></label></div>
+  <div class="box">Real default structure for this type: <span id="rl"></span><br><span class="note">This demo scales it down to 3 + 3 (+ 1 coding) questions with short timers so you can finish it in a few minutes.</span></div>
+  <div class="ill"><b>ILLUSTRATIVE</b>Question generation and storage live in a separate assessment service that is not part of this page’s documentation. The pipeline below is a generic design I recreated so the lifecycle reads end to end: blueprint → generate → validate → store → serve one at a time. The questions here are pre-written and invented.</div>
+  <div class="row"><button class="btn pri" id="go1">Start test</button></div>
+  <ol class="log" id="prep"></ol>
+  <div id="resp"></div>
+  <div class="row"><button class="btn pri" id="nx1" hidden>Continue to instructions →</button></div></section>`;
+  $('ty').value=M.type;$('co').value=M.course;const rl=()=>$('rl').textContent=MCFG.real[$('ty').value];rl();
+  $('ty').onchange=()=>{M.type=$('ty').value;rl()};$('co').onchange=()=>M.course=$('co').value;
+  $('go1').onclick=prep;$('nx1').onclick=()=>go(1);
+  if(M.prepDone){showResp()}
+}
+async function prep(){
+  $('go1').disabled=true;M.type=$('ty').value;M.course=$('co').value;$('prep').innerHTML='';
+  const types=M.type==='dev'?[['aptitude','Aptitude'],['theory','Theory (MCQ)'],['coding','Coding']]:[['aptitude','Aptitude'],['mcq','MCQ']];
+  T('CLIENT','Start pressed → student ID sent to the service');
+  const S=[
+   ['CLIENT',`Resolve student type → <b>${M.type}</b>`,'blue'],
+   ['ASSESSMENT SVC',`Blueprint for “${esc(M.course)}”: sections ${types.map(t=>t[1]).join(' → ')}, question counts, seconds per question, difficulty mix`,'vio'],
+   ['ASSESSMENT SVC','Generate candidate questions per section (design: an LLM prompt per section, or a curated bank; here: pre-written)','vio'],
+   ['ASSESSMENT SVC','Validate: exactly one correct option, four distinct options, no duplicates, code questions carry visible + hidden test cases, retry or drop any that fail','vio'],
+   ['DOC DB','Store the generated test as one document: test ID, student, type, sections, questions <b>with answer key kept server-side</b>','ok'],
+   ['ASSESSMENT SVC','Create a session (session ID) tied to the test and student; total time = sum of every question’s time limit','vio'],
+   ['ASSESSMENT SVC','Return ONLY: test ID, session ID, type, total questions, time limit, exam structure, first question (no answer)','vio']];
+  for(const [tag,msg,c] of S){$('prep').insertAdjacentHTML('beforeend',`<li class="${c}"><span class="tag ${c}">${tag}</span>${msg}</li>`);T(tag,msg.replace(/<[^>]+>/g,''));await sleep(380)}
+  M.qs=[];types.forEach(([k,name])=>{(BANK[k]).forEach(q=>M.qs.push({...q,sec:k==='theory'?'mcq':k,secName:name,time:MCFG.secs[k==='theory'?'mcq':k]}))});
+  M.prepDone=true;M.cur=0;M.seen=new Set([0]);M.qLeft=M.qs[0].time;M.test={test_id:'MT-DEMO-0001',session_id:'SES-DEMO-0001'};
+  showResp();
+}
+function showResp(){
+  const counts=[...new Set(M.qs.map(q=>q.sec))].map(s=>`${s}: ${M.qs.filter(q=>q.sec===s).length}`).join(', ');
+  $('resp').innerHTML=`<h3>What the browser receives (fictional)</h3><div class="kv"><span>test_id</span>MT-DEMO-0001<span>session_id</span>SES-DEMO-0001<span>student_type</span>${M.type}<span>total_questions</span>${M.qs.length}<span>exam_structure</span>${counts}<span>time_limit</span>${M.qs.reduce((a,q)=>a+q.time,0)} s (sum of all questions)<span>first_question</span>${esc(M.qs[0].q)}<span>answer key</span><b class="ok">not sent</b></div><p class="note">The page maps type names to simple ones (aptitude, mcq, coding), remembers the test as active in the browser session, then opens Instructions and passes this data on.</p>`;
+  $('nx1').hidden=false;$('go1').disabled=true;
+}
+
+/* ---- stage 2 ---- */
+const CHK={net:['Internet connected',['ok','Offline']],fs:['Full-screen supported',['ok','Not supported']],mic:['Microphone opens',['ok','Permission denied','No device']],cam:['Camera opens',['ok','Permission denied','No camera found','Camera in use by another app']]};
+function renderChecks(){
+  const m=$('main');
+  const rows=Object.entries(CHK).map(([k,[n,opts]])=>`<tr><td>${n}</td><td><select data-k="${k}">${opts.map(o=>`<option ${M.checks[k]===o?'selected':''}>${o}</option>`).join('')}</select></td><td id="c_${k}"></td></tr>`).join('');
+  m.innerHTML=`<section class="card"><h2>Instructions page: make sure the student and computer are ready</h2>
+  <h3>1 · System checks <span class="note">(pick what the pretend device reports)</span></h3><table>${rows}</table>
+  <p class="note" id="camMsg"></p>
+  <h3>2 · Face verification</h3>
+  <p class="note">A frame is taken from the camera and sent to the service to compare with the registered photo (embeddings, not raw images, are compared against a similarity threshold).</p>
+  <div class="row"><label>Scenario <select id="fv"><option value="match">Match</option><option value="nomatch">Different person</option><option value="net">Network problem (3 auto-retries)</option><option value="noreg">No registered face</option><option value="down">Verification server unreachable</option></select></label><button class="btn" id="vf">Verify now</button></div>
+  <div class="box" id="fres">Not verified yet.</div>
+  <h3>3 · Rules shown</h3><ul class="cs-list" style="padding-left:18px"><li>Per-question timers and a section order; no refresh.</li><li>Full screen is mandatory and leaving it ends the test.</li><li>Camera and browser behaviour are monitored; repeated violations end the test.</li><li>Progress is auto-saved.</li></ul>
+  <h3>4 · Consent</h3><label class="row"><input type="checkbox" id="cons"> I accept the consent form for camera and microphone use during the test.</label>
+  <div class="row"><button class="btn" id="bk2">← Back</button><button class="btn pri" id="st2" disabled>Start exam</button></div>
+  <p class="note" id="gate"></p></section>`;
+  const upd=()=>{
+    Object.keys(CHK).forEach(k=>{const el=$('c_'+k);const ok=M.checks[k]==='ok';el.innerHTML=`<span class="s ${ok?'ok':'bad'}">${ok?'PASS':'FAIL'}</span>`});
+    const c=M.checks.cam;$('camMsg').textContent=c==='ok'?'':({'Permission denied':'Camera permission denied: allow camera access in the browser and retry.','No camera found':'No camera found: connect one and retry.','Camera in use by another app':'Camera is in use by another program: close it and retry.'})[c];
+    const need=M.checks.net==='ok'&&M.checks.fs==='ok'&&M.checks.cam==='ok';$('st2').disabled=!(need&&M.consent);
+    $('gate').textContent=need?(M.consent?'':'Demo gating: Start exam unlocks after the consent is accepted.'):'Demo gating: internet, full-screen support and camera must pass.';
+  };
+  m.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{M.checks[s.dataset.k]=s.value;T('CLIENT',`system check “${CHK[s.dataset.k][0]}” → ${s.value}`);upd()});
+  $('fv').value=M.face;$('fv').onchange=()=>M.face=$('fv').value;
+  $('cons').checked=M.consent;$('cons').onchange=()=>{M.consent=$('cons').checked;if(M.consent)T('CLIENT','consent accepted');upd()};
+  if(M.faceRes)$('fres').innerHTML=M.faceRes;
+  $('vf').onclick=async()=>{
+    if(M.checks.cam!=='ok'){$('fres').innerHTML='<span class="bad">Camera is not available.</span>';return}
+    const sc=M.face;$('vf').disabled=true;
+    if(sc==='net'){for(let i=1;i<=3;i++){$('fres').innerHTML=`<span class="warn">Network problem, auto-retry ${i}/3…</span>`;T('CLIENT',`face check attempt ${i} failed (network)`);await sleep(500)}M.faceRes='<span class="bad">Verification failed after 3 retries.</span> The student can press Verify again.'}
+    else if(sc==='noreg'){M.faceRes='<span class="warn">No registered face.</span> Proceeding without verification.';T('ASSESSMENT SVC','no registered face → verification skipped')}
+    else if(sc==='down'){M.faceRes='<span class="warn">Verification server not reachable.</span> Proceeding without verification.';T('CLIENT','verifier unreachable → continue without verification')}
+    else{T('CLIENT','frame captured → sent for comparison');await sleep(450);const ok=sc==='match';M.faceRes=ok?'<span class="ok"><b>Identity verified</b></span> · match 92% (sample number)':'<span class="bad"><b>Verification failed</b></span> · match 31% (sample number)';T('ASSESSMENT SVC',`embedding compared with the registered one → ${ok?'match':'no match'}`)}
+    $('fres').innerHTML=M.faceRes;$('vf').disabled=false;
+  };
+  $('bk2').onclick=()=>go(0);
+  $('st2').onclick=()=>{T('CLIENT','Start exam → camera stopped on this page, exam screen opens in full screen');startExam()};
+  upd();
+}
+
+/* ---- stage 3 ---- */
+function startExam(){
+  M.cur=0;M.ans={};M.stat={};M.took={};M.seen=new Set([0]);M.locked={};M.warn={cam:0,nav:0,srv:0};M.ended=false;M.reason='';M.elapsed=0;M.qLeft=M.qs[0].time;M.snap=null;M.saves=0;M.codeSrc={};M.secLog=[];M.fs=true;
+  M.restoredFrom=null;go(2);
+  T('CLIENT','Exam screen: full screen on, proctor camera box starts, timers start');
+  T('ASSESSMENT SVC','check for a saved in-progress session → none');
+  clearInterval(M.tick);clearInterval(M.saver);
+  M.tick=setInterval(()=>{if(M.paused||M.ended||M.stage!==2)return;M.elapsed++;M.qLeft--;if(M.qLeft<=0){timeout()}else updTimers()},1000);
+  M.saver=setInterval(()=>{if(M.ended||M.stage!==2)return;saveSnap('periodic')},MCFG.saveEvery*1000);
+}
+function snapshot(){return JSON.stringify({cur:M.cur,qLeft:M.qLeft,elapsed:M.elapsed,ans:M.ans,stat:M.stat,took:M.took,locked:M.locked,warn:M.warn,seen:[...M.seen],codeSrc:M.codeSrc})}
+function saveSnap(why){M.snap=snapshot();M.saves++;M.lastSave=Date.now();T('CLIENT',`auto-save (${why}): test, section, question, time left, ${Object.keys(M.ans).length} answers, violation count`);const e=$('svl');if(e)e.textContent=`${M.saves} saves · last just now`}
+const qObj=()=>M.qs[M.cur];
+function secStats(){const s=qObj().sec,ix=M.qs.map((q,i)=>q.sec===s?i:-1).filter(i=>i>=0);return `${ix.indexOf(M.cur)+1} of ${ix.length}`}
+function renderExam(){
+  if(!M.qs.length){go(0);return}
+  const m=$('main'),q=qObj(),st=M.stat[M.cur],locked=M.locked[M.cur];
+  const pal=M.qs.map((x,i)=>`<i class="${i===M.cur?'c':M.stat[i]==='answered'?'a':M.stat[i]==='skipped'?'k':''}" title="${x.secName}">${i+1}</i>`).join('');
+  m.innerHTML=`<section class="card"><div class="row" style="justify-content:space-between"><span><b>${esc(q.secName)}</b> · question ${secStats()} · overall ${M.cur+1}/${M.qs.length}</span><span id="tm"></span></div>
+  <div class="meter" id="qm"><i id="qmi"></i></div>
+  <div class="row"><span class="note">Full screen: <b class="${M.fs?'ok':'bad'}">${M.fs?'ON':'OFF'}</b></span><span class="note" id="svl">${M.saves?M.saves+' saves':'no save yet'}</span><span class="note">Auto-save every ${MCFG.saveEvery} s here (real: ${MCFG.realSaveEvery} s)</span></div>
+  <div id="qa"></div>
+  <div class="pal" aria-label="Question palette">${pal}</div><p class="note">Palette: green answered, amber skipped, blue current. Previous revisits only questions already seen.</p>
+  <div class="row"><button class="btn" id="prv" ${M.cur===0?'disabled':''}>← Previous</button><button class="btn" id="skp" ${locked?'disabled':''}>Skip</button><button class="btn pri" id="sub" ${locked?'disabled':''}>Submit answer</button><button class="btn" id="auto">Auto-answer all &amp; finish (demo)</button></div>
+  <p class="note" id="msg"></p></section>
+  <section class="card" style="margin-top:16px"><h2>Proctoring: three layers at once</h2>
+  <div class="row"><div class="cam">live camera<br>(simulated)</div><div style="flex:1;min-width:200px"><div class="kv"><span>camera warnings</span><b id="wc"></b><span>navigation violations</span><b id="wn"></b><span>server strikes</span><b id="ws"></b></div><div class="meter w"><i id="wm"></i></div><p class="note">Camera frames go to a background worker about every 400 ms; the worker analyses roughly every 1.2–1.6 s. Limits (3) are illustrative.</p></div></div>
+  <h3>Layer 1 · Camera AI (counts toward camera warnings)</h3><div class="row" id="l1"></div>
+  <h3>Layer 2 · Browser rules</h3><div class="row" id="l2"></div><p class="note">This page really listens for <b>tab switch</b> (visibility), <b>right-click</b> inside the exam and <b>Ctrl+C / Ctrl+V / PrintScreen</b> while the test runs.</p>
+  <h3>Layer 3 · Server watching (live stream)</h3><div class="row" id="l3"></div>
+  <h3>Resume</h3><div class="row"><button class="btn" id="rf1">Refresh page (tab-close save is sent)</button><button class="btn" id="rf2">Connection lost (no final save)</button></div><p class="note">After a reload the page asks the service for a saved session and restores question, time left, answers and violation count. Without the final save, only the last periodic snapshot survives.</p></section>`;
+  paintQ();updTimers();paintWarn();
+  const L1={mf:'Multiple faces',nf:'Face not visible',fl:'Face turned left',fr:'Face turned right',ph:'Electronic device',bk:'Book detected',mp:'Multiple persons',rc:'Right click',ss:'Screenshot'};
+  $('l1').innerHTML=Object.entries(L1).map(([k,v])=>`<button class="btn sm" data-c="${k}">${v}</button>`).join('');
+  $('l1').onclick=e=>{const k=e.target.dataset.c;if(k)camViolation(L1[k])};
+  $('l2').innerHTML=`<button class="btn sm" data-n="Tab switch / window minimised">Tab switch</button><button class="btn sm" data-n="Browser Back attempt (blocked)">Back</button><button class="btn sm" data-n="Refresh / close attempt (blocked)">Refresh or close</button><button class="btn sm" data-k="Ctrl+R">Press Ctrl+R</button><button class="btn sm" data-k="F5">Press F5</button><button class="btn sm" id="esc">Press ESC / leave full screen</button>`;
+  $('l2').onclick=e=>{const d=e.target.dataset;if(d.n)navViolation(d.n);if(d.k)blockedKey(d.k);if(e.target.id==='esc')escExit()};
+  const L3={cb:'Clipboard shortcut',lp:'Large paste',sm:'Second monitor',fl:'Focus loss (desktop agent)'};
+  $('l3').innerHTML=Object.entries(L3).map(([k,v])=>`<button class="btn sm" data-s="${k}">${v}</button>`).join('');
+  $('l3').onclick=e=>{const k=e.target.dataset.s;if(k)srvStrike(L3[k])};
+  $('prv').onclick=prev;$('skp').onclick=skip;$('sub').onclick=submit;$('auto').onclick=autoFinish;
+  $('rf1').onclick=()=>refresh(true);$('rf2').onclick=()=>refresh(false);
+}
+function paintQ(){
+  const q=qObj(),qa=$('qa'),locked=M.locked[M.cur];
+  if(q.sec==='coding'){
+    qa.innerHTML=`<p><b>${esc(q.q)}</b></p>
+    <div class="row"><label>Language <select id="lg">${Object.keys(STARTER).map(l=>`<option ${l===M.lang?'selected':''}>${l}</option>`).join('')}</select></label><span class="note">7 languages in the real editor; here only JavaScript executes, in a sandboxed worker.</span></div>
+    <textarea class="code" id="ed" ${locked?'readonly':''} spellcheck="false"></textarea>
+    <div class="row"><label>Custom input <input type="text" id="ci" placeholder="blank = first visible case" style="width:200px"></label><button class="btn sm" id="rc1">Run code</button><button class="btn sm" id="rt1">Run tests</button></div>
+    <pre class="out" id="co1">Output appears here. Limits in the real editor: 100 KB of code, 30 s wait (here: 3 s).</pre><div id="ct"></div>`;
+    $('ed').value=M.codeSrc[M.cur]??STARTER[M.lang];$('ed').oninput=()=>M.codeSrc[M.cur]=$('ed').value;
+    $('lg').onchange=()=>{M.lang=$('lg').value;if(M.codeSrc[M.cur]===undefined||!M.codeSrc[M.cur].trim()||Object.values(STARTER).includes(M.codeSrc[M.cur])){M.codeSrc[M.cur]=STARTER[M.lang];$('ed').value=M.codeSrc[M.cur]}};
+    $('rc1').onclick=()=>runCode(false);$('rt1').onclick=()=>runCode(true);
+  }else{
+    const sel=M.ans[M.cur];
+    qa.innerHTML=`<p><b>${esc(q.q)}</b></p>`+q.o.map((o,i)=>`<button class="opt ${sel===i?'sel':''}" data-i="${i}" ${locked?'disabled':''}>${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')+'<p class="note">Click to choose. Double-click the chosen option to clear it.</p>';
+    qa.querySelectorAll('.opt').forEach(b=>{b.onclick=()=>{if(M.locked[M.cur])return;M.ans[M.cur]=+b.dataset.i;paintQ()};b.ondblclick=()=>{if(M.locked[M.cur])return;delete M.ans[M.cur];paintQ()}});
+  }
+}
+function updTimers(){const q=qObj();if(!$('tm'))return;const tot=M.qs.reduce((a,x)=>a+x.time,0);$('tm').innerHTML=`⏱ question <b class="${M.qLeft<=5?'bad':''}">${Math.max(0,M.qLeft)} s</b> · total ${M.elapsed}/${tot} s`;$('qmi').style.width=Math.max(0,M.qLeft)/q.time*100+'%'}
+function paintWarn(){if(!$('wc'))return;$('wc').textContent=`${M.warn.cam}/${MCFG.warnLimit}`;$('wn').textContent=`${M.warn.nav}/${MCFG.navLimit}`;$('ws').textContent=`${M.warn.srv}/${MCFG.srvLimit}`;$('wm').style.width=Math.max(M.warn.cam/MCFG.warnLimit,M.warn.nav/MCFG.navLimit,M.warn.srv/MCFG.srvLimit)*100+'%'}
+const say=t=>{const e=$('msg');if(e)e.textContent=t};
+const hasAns=()=>{const q=qObj();return q.sec==='coding'?!!(M.codeSrc[M.cur]||'').trim()&&!Object.values(STARTER).includes(M.codeSrc[M.cur]):M.ans[M.cur]!==undefined};
+function advance(){
+  const nxt=M.cur+1;
+  if(nxt>=M.qs.length){finalDialog();return}
+  const secChange=M.qs[nxt].sec!==M.qs[M.cur].sec;
+  const open=()=>{M.cur=nxt;M.seen.add(nxt);M.qLeft=M.locked[nxt]?0:M.qs[nxt].time;renderExam()};
+  if(secChange){M.paused=true;T('CLIENT',`section complete: ${M.qs[M.cur].secName} → ${M.qs[nxt].secName}`);dialog('Section complete',`<p>You finished <b>${esc(M.qs[M.cur].secName)}</b>. Next: <b>${esc(M.qs[nxt].secName)}</b>.${M.qs[nxt].sec==='coding'?' Full screen is re-checked before the coding section.':''}</p>`,[['Continue',()=>{M.paused=false;open()},'pri']])}
+  else open();
+}
+function submit(){
+  if(M.ended)return;if(!hasAns()){say('Please choose or write an answer before submitting.');return}
+  const q=qObj(),took=q.time-M.qLeft;M.stat[M.cur]='answered';M.took[M.cur]=took;
+  T('CLIENT',`submit answer: question ${M.cur+1}, time taken ${took} s`);T('ASSESSMENT SVC','answer recorded → reply: next question (or “completed”). Answer key is never sent back.');advance();
+}
+function skip(){
+  if(M.ended)return;const q=qObj();if(!hasAns())M.stat[M.cur]='skipped';else M.stat[M.cur]='answered';
+  T('CLIENT',`skip question ${M.cur+1}${hasAns()?' (an answer was already chosen)':' → service receives a skip marker'}`);advance();
+}
+function prev(){if(M.cur===0)return;M.cur--;T('CLIENT',`previous → question ${M.cur+1} from the local cache of seen questions; earlier answer shown again`);renderExam()}
+function timeout(){
+  if(M.ended)return;M.locked[M.cur]=true;if(M.stat[M.cur]!=='answered')M.stat[M.cur]='skipped';
+  T('CLIENT',`question ${M.cur+1} timed out → marked expired, answer locked, auto-moved on as a skip`);advance();
+}
+function finalDialog(){
+  M.paused=true;const ans=Object.values(M.stat).filter(s=>s==='answered').length;
+  dialog('Final submit',`<p>${ans} answered · ${M.qs.length-ans} not answered.</p><p class="note">You can jump to a question you have already seen.</p><div class="pal">${M.qs.map((x,i)=>`<i class="${M.stat[i]==='answered'?'a':'k'}">${i+1}</i>`).join('')}</div>`,[['Review last question',()=>{M.paused=false;M.cur=M.qs.length-1;M.qLeft=Math.max(M.qLeft,10);renderExam()}],['Final submit',()=>{M.paused=false;complete(false)},'pri']]);
+}
+function autoFinish(){M.qs.forEach((q,i)=>{if(q.sec==='coding'){M.codeSrc[i]=`const l=INPUT.trim().split('\\n');console.log(l[1].split(' ').map(Number).filter(x=>x%2===0).reduce((a,b)=>a+b,0));`;M.ans[i]=M.codeSrc[i]}else M.ans[i]=i%4===3?(q.a+1)%4:q.a;M.stat[i]='answered';M.took[i]=Math.round(q.time/2)});T('CLIENT','demo shortcut: all questions answered (one deliberately wrong)');complete(false)}
+
+/* proctoring */
+function camViolation(what){if(M.ended)return;M.warn.cam++;T('CLIENT',`camera/browser violation: ${what} → alert shown, reported to the service (${M.warn.cam}/${MCFG.warnLimit})`);T('ASSESSMENT SVC',`violation logged: ${what}`);paintWarn();say(`Warning: ${what} detected (${M.warn.cam}/${MCFG.warnLimit}).`);if(M.warn.cam>=MCFG.warnLimit)terminate('Too many proctoring warnings')}
+function navViolation(what){if(M.ended)return;M.warn.nav++;T('CLIENT',`navigation violation: ${what} (${M.warn.nav}/${MCFG.navLimit})`);paintWarn();say(`Navigation violation: ${what} (${M.warn.nav}/${MCFG.navLimit}).`);if(M.warn.nav>=MCFG.navLimit)terminate('Too many navigation violations')}
+function blockedKey(k){T('CLIENT',`blocked key ${k}: does nothing, warning message shown (no strike)`);say(`${k} is blocked during the test.`)}
+function escExit(){if(M.ended)return;M.fs=false;T('CLIENT','ESC / left full screen → test terminated');terminate('Left full-screen mode')}
+function srvStrike(what){if(M.ended)return;M.warn.srv++;T('ASSESSMENT SVC',`server strike ${M.warn.srv}/${MCFG.srvLimit}: ${what} (pushed to the page over the live stream)`);paintWarn();say(`Server warning: ${what} (${M.warn.srv}/${MCFG.srvLimit}).`);if(M.warn.srv>=MCFG.srvLimit){T('ASSESSMENT SVC','server announces termination');terminate('Server strike limit reached')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&M&&M.stage===2&&!M.ended&&M.qs.length&&!M.paused)navViolation('Tab switch / window minimised')});
+document.addEventListener('contextmenu',e=>{if(M&&M.stage===2&&!M.ended&&e.target.closest('#main')){e.preventDefault();camViolation('Right click')}});
+document.addEventListener('keydown',e=>{if(!(M&&M.stage===2&&!M.ended))return;const inEd=e.target.id==='ed';
+  if(e.key==='PrintScreen'){blockedKey('PrintScreen');camViolation('Screenshot');return}
+  if(e.ctrlKey&&['c','v'].includes(e.key.toLowerCase())){e.preventDefault();blockedKey('Ctrl+'+e.key.toUpperCase())}
+  else if(e.ctrlKey&&e.key.toLowerCase()==='a'&&!inEd){e.preventDefault();blockedKey('Ctrl+A')}});
+function terminate(reason){
+  if(M.ended)return;M.ended=true;M.reason=reason;clearInterval(M.tick);clearInterval(M.saver);
+  T('CLIENT',`TERMINATED: ${reason}. Saved session cleared.`);
+  dialog('Test terminated',`<p class="bad"><b>${esc(reason)}</b></p><p class="note">The page shows the reason, then asks the service to force-complete the test with the reason and the warning count. The service returns the score so far.</p>`,[['OK',()=>complete(true),'pri']]);
+}
+function refresh(beacon){
+  if(M.ended)return;M.paused=true;if(beacon)saveSnap('tab close, sent reliably');
+  const snap=M.snap;$('main').innerHTML='<section class="card"><p class="warn"><b>Page reloaded…</b> asking the service for a saved session.</p></section>';
+  T('CLIENT',beacon?'page refresh (final snapshot was sent)':'connection lost: no final snapshot');
+  setTimeout(()=>{
+    if(!snap){T('ASSESSMENT SVC','no saved session found');M.paused=false;renderExam();return}
+    const s=JSON.parse(snap),lost=Object.keys(M.ans).length-Object.keys(s.ans).length;
+    Object.assign(M,{cur:s.cur,qLeft:s.qLeft,elapsed:s.elapsed,ans:s.ans,stat:s.stat,took:s.took,locked:s.locked,warn:s.warn,seen:new Set(s.seen),codeSrc:s.codeSrc});
+    T('ASSESSMENT SVC','saved session found → question, time left, answers and violation count restored');M.paused=false;
+    renderExam();say(`Restored question ${M.cur+1}, ${Object.keys(M.ans).length} answers, ${M.warn.cam+M.warn.nav+M.warn.srv} violations.${lost>0?` ${lost} answer(s) given after the last save were lost.`:''}`);
+  },700);
+}
+/* code runner (JavaScript only, in a worker with a timeout) */
+function execJS(code,input){return new Promise(res=>{
+  const src=`self.onmessage=e=>{const out=[];const console={log:(...a)=>out.push(a.join(' '))};const INPUT=e.data.input;try{(new Function('console','INPUT',e.data.code))(console,INPUT);self.postMessage({ok:true,out:out.join('\\n')})}catch(err){self.postMessage({ok:false,err:err.name+': '+err.message})}}`;
+  const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'}))),t0=performance.now();
+  const to=setTimeout(()=>{w.terminate();res({ok:false,err:'TimeLimit: stopped after 3 s',ms:3000})},3000);
+  w.onmessage=e=>{clearTimeout(to);w.terminate();res({...e.data,ms:Math.round(performance.now()-t0)})};w.onerror=e=>{clearTimeout(to);w.terminate();res({ok:false,err:'Error: '+e.message,ms:0})};
+  w.postMessage({code,input});})}
+async function runCode(tests){
+  const code=$('ed').value,q=qObj();
+  if(M.lang!=='javascript'){$('co1').textContent='In this demo only JavaScript executes. The real editor runs 7 languages through a separate code-execution service.';return}
+  if(code.length>100*1024){$('co1').textContent='Code is over the 100 KB limit.';return}
+  if(!tests){const inp=$('ci').value.replace(/\\n/g,'\n')||q.visible[0][0];T('CLIENT','Run code → sent to the code-execution service with custom or first visible input');const r=await execJS(code,inp);$('co1').textContent=r.ok?`${r.out||'(no output)'}\n— ${r.ms} ms`:`Error summary: ${r.err}`;return}
+  T('CLIENT','Run tests → code sent to the service, run against stored test cases');
+  const rows=[];let pass=0;const all=[...q.visible.map(v=>[...v,true]),...q.hidden.map(v=>[...v,false])];
+  for(const [i,o,vis] of all){const r=await execJS(code,i);const ok=r.ok&&r.out.trim()===o;if(ok)pass++;rows.push(`<tr><td>${vis?'visible':'hidden'}</td><td>${vis?esc(i.replace(/\n/g,' ⏎ ')):'—'}</td><td>${vis?esc(o):'—'}</td><td>${vis?esc(r.ok?r.out:r.err):'—'}</td><td class="${ok?'ok':'bad'}">${ok?'PASS':'FAIL'}</td></tr>`)}
+  M.ranTests[M.cur]={pass,total:all.length};
+  $('ct').innerHTML=`<table><tr><th>Case</th><th>Input</th><th>Expected</th><th>Got</th><th></th></tr>${rows.join('')}</table><p class="note"><b>${pass}/${all.length}</b> passed. Hidden cases show only pass or fail, so they cannot be hard-coded.</p>`;
+}
+
+/* grading → results */
+async function complete(terminated){
+  clearInterval(M.tick);clearInterval(M.saver);M.ended=true;
+  T('CLIENT',terminated?'force-complete request: reason + warning count':'Final submit sent');
+  T('ASSESSMENT SVC',terminated?'returns the score so far':'test complete → grade every answer, run coding tests, compute section scores');
+  const secs={};
+  for(let i=0;i<M.qs.length;i++){const q=M.qs[i];const s=secs[q.sec]=secs[q.sec]||{name:q.secName,c:0,t:0,items:[]};s.t++;let ok=false,given='(no answer)';
+    if(q.sec==='coding'){const code=M.codeSrc[i];given=code?'code submitted':given;if(M.stat[i]==='answered'&&code&&M.lang==='javascript'){let all=true;for(const [inp,o] of [...q.visible,...q.hidden]){const r=await execJS(code,inp);if(!(r.ok&&r.out.trim()===o)){all=false;break}}ok=all}}
+    else if(M.ans[i]!==undefined&&M.stat[i]==='answered'){given=String.fromCharCode(65+M.ans[i])+'. '+q.o[M.ans[i]];ok=M.ans[i]===q.a}
+    if(ok)s.c++;s.items.push({q:q.q,given,ok,coding:q.sec==='coding'})}
+  const c=Object.values(secs).reduce((a,s)=>a+s.c,0),t=Object.values(secs).reduce((a,s)=>a+s.t,0),pct=Math.round(c/t*100);
+  M.result={pct,secs,terminated,reason:M.reason,warn:M.warn.cam+M.warn.nav+M.warn.srv};
+  T('DOC DB','result document written to the results collection (test ID, student, section scores, overall %, message)');
+  go(3);
+}
+
+/* ---- stage 4 ---- */
+function renderResults(){
+  const R=M.result;if(!R){go(0);return}
+  const lvl=MCFG.levels.find(l=>R.pct>=l[0])[1],col=R.pct>=70?'ok':R.pct>=40?'warn':'bad';
+  const analysis=R.terminated?'The test ended early, so only the questions reached are scored.':R.pct>=70?'Solid performance across sections. Keep practising the sections with the lowest percentage.':R.pct>=40?'Average performance. Focus on the weakest section and on time management.':'Needs improvement. Revisit fundamentals, then retake.';
+  $('main').innerHTML=`<section class="card"><h2>Result page right after the test</h2>
+  ${R.terminated?`<p class="bad"><b>Terminated:</b> ${esc(R.reason)} · ${R.warn} violation(s) recorded.</p>`:''}
+  <div class="row"><span class="big ${col}">${R.pct}%</span><span class="s ${col}">${lvl.toUpperCase()}</span></div>
+  <p class="note">Levels here: 90+ Excellent, 80+ Very Good, 70+ Good, 40+ Average, below 40 Needs Improvement. Colours: green ≥ 70, amber 40–69, red < 40.</p>
+  <div class="grid">${Object.values(R.secs).map(s=>{const p=Math.round(s.c/s.t*100);return `<div class="box"><b>${esc(s.name)}</b><br>${s.c}/${s.t} correct · ${p}%<div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>
+  ${Object.values(R.secs).map(s=>`<details><summary>${esc(s.name)}: question details</summary>${s.items.map((it,i)=>`<p style="margin:6px 0"><span class="s ${it.ok?'ok':'bad'}">${it.ok?'CORRECT':'WRONG'}</span> ${it.coding?'<span class="tag blue">Coding</span>':''}${esc(it.q)}<br><span class="note">Your answer: ${esc(it.given)}</span></p>`).join('')}</details>`).join('')}
+  <div class="box"><b>Analysis (sample text; the service writes this):</b> ${analysis}</div>
+  <div class="row"><button class="btn" id="dl">Download PDF report (demo: HTML file)</button><button class="btn pri" id="nx4">What happens next →</button></div></section>`;
+  $('dl').onclick=()=>{const h=`<h1>Mock test report (fictional)</h1><p>Overall ${R.pct}% · ${lvl}</p>`+Object.values(R.secs).map(s=>`<p>${esc(s.name)}: ${s.c}/${s.t}</p>`).join('');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='fictional-mock-test-report.html';a.click();T('CLIENT','report downloaded')};
+  $('nx4').onclick=()=>go(4);
+}
+
+/* ---- stage 5 ---- */
+function renderStore(){
+  const R=M.result;if(!R){go(0);return}
+  $('main').innerHTML=`<section class="card"><h2>After the test: where everything goes</h2>
+  <ol class="log" id="after"></ol><div class="row"><button class="btn pri" id="ra">Replay the storage chain</button></div>
+  <h3>Student: past results list</h3><div id="plist"></div>
+  <h3>Trainer / mentor: batch reports</h3><div id="tlist"></div></section>`;
+  const chain=[
+   ['DOC DB','Result document is in the results collection (flexible shape: section scores, answers, message, report reference). The test and interview services also write their results here.','ok'],
+   ['OBJECT STORE','PDF report generated by the assessment service and stored in object storage; its location is kept in the result.','warn'],
+   ['DOC DB','A change-stream listener is subscribed to the result collections and sees the new document appear.','ok'],
+   ['SQL','Listener updates the student’s row in the relational overall-results table (percentages roll up), so dashboards read one SQL table instead of querying several collections.','bad'],
+   ['CLIENT','Student opens “Mock Test Results”: the backend reads results from the document database, newest first.','blue'],
+   ['CLIENT','View / Download report → backend builds a temporary pre-signed link to the PDF, valid for 1 hour, instead of exposing the file permanently.','blue']];
+  const run=async()=>{$('after').innerHTML='';for(const [tag,msg,c] of chain){$('after').insertAdjacentHTML('beforeend',`<li class="${c}"><span class="tag ${c}">${tag}</span>${msg}</li>`);T(tag,msg.slice(0,90)+'…');await sleep(350)}};
+  $('ra').onclick=run;run();
+  const now=new Date().toISOString().slice(0,10);
+  $('plist').innerHTML=`<table><tr><th>Test</th><th>Course</th><th>Date</th><th>Overall</th><th></th></tr><tr><td>MT-DEMO-0001</td><td>${esc(M.course)}</td><td>${now}</td><td>${R.pct}%</td><td><button class="btn sm" id="vw">View report</button> <button class="btn sm" id="dw">Download</button></td></tr></table><p class="note" id="lnk"></p><p class="note">Summary cards (average, best score) sit above this table. Score levels in this list: 80+ Excellent, 60+ Good, 40+ Average.</p>`;
+  const link=a=>{const exp=new Date(Date.now()+3600e3).toLocaleTimeString();$('lnk').innerHTML=`${a}: temporary link generated, <b>expires ${exp} (1 hour)</b>.`;T('OBJECT STORE','pre-signed URL generated, valid 1 hour')};
+  $('vw').onclick=()=>link('View');$('dw').onclick=()=>link('Download');
+  $('tlist').innerHTML=`<div class="row"><label>Batch <select id="bt"><option>Batch A (mine)</option><option>Batch B (mine)</option><option value="x">Batch Z (another trainer)</option></select></label><label>Search <input type="text" id="se" placeholder="student name" style="width:150px"></label></div><div id="tt"></div>`;
+  const rows=[['Student 1 (you)',R.pct],['Student 2',72],['Student 3',55]];
+  const paint=()=>{const b=$('bt').value,q=$('se').value.toLowerCase();
+    if(b==='x'){$('tt').innerHTML='<p class="bad"><b>Denied:</b> the batch-ownership check failed. A trainer or mentor can open reports only for batches they own.</p>';T('CLIENT','batch ownership check → denied');return}
+    $('tt').innerHTML=`<table><tr><th>Student</th><th>Overall</th><th></th></tr>${rows.filter(r=>r[0].toLowerCase().includes(q)).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}%</td><td><button class="btn sm">View</button> <button class="btn sm">Download</button></td></tr>`).join('')}</table><p class="note">Sections percentages sit in the real table too. Rows 2 and 3 are invented.</p>`};
+  $('bt').onchange=paint;$('se').oninput=paint;paint();
+}
+newM();
+</script>
+</body>
+</html>

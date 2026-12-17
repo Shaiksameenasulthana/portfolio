@@ -1,0 +1,1 @@
+export default function Footer() { return <footer className="foot"><span>© 2026 Shaik Sameena Sulthana</span><span>Designed & built with React · Hyderabad, India</span><a href="#home">Back to top ↑</a></footer>; }

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LangChain RAG Studio — Live demo · Sameena</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fafaf5; --paper:#fff; --text:#0a0e1a; --text2:#1e293b; --muted:#52606d; --dim:#8a95a5;
+    --border:rgba(15,23,42,.08); --border2:rgba(15,23,42,.14);
+    --violet:#7c3aed; --emerald:#059669; --cyan:#0284c7; --amber:#d97706; --rose:#e11d48;
+    --font-d:'Space Grotesk',sans-serif; --font-b:'Inter',system-ui,sans-serif;
+    --font-m:'JetBrains Mono',monospace; --font-s:'Instrument Serif',serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;
+    background-image:radial-gradient(700px 500px at 92% 0%,rgba(124,58,237,.06),transparent 60%),
+                     radial-gradient(600px 500px at 0% 30%,rgba(2,132,199,.04),transparent 60%);}
+  .wrap{max-width:1100px;margin:0 auto;padding:48px 24px 80px}
+  .backlink{display:inline-flex;gap:8px;font-family:var(--font-m);font-size:12px;color:var(--muted);text-decoration:none;
+    margin-bottom:28px;padding:8px 14px;border:1px solid var(--border);border-radius:100px;background:var(--paper)}
+  .backlink:hover{color:var(--text);border-color:var(--border2)}
+  .tag{font-family:var(--font-m);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--dim);
+    display:inline-flex;align-items:center;gap:12px;margin-bottom:16px}
+  .tag::before{content:"";width:32px;height:1px;background:var(--violet)} .tag b{color:var(--violet)}
+  h1{font-family:var(--font-d);font-weight:700;font-size:clamp(34px,4.5vw,54px);line-height:1.05;letter-spacing:-.03em;margin-bottom:14px;max-width:820px}
+  h1 em{font-family:var(--font-s);font-weight:400;font-style:italic;background:linear-gradient(135deg,#7c3aed,#0284c7);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:15px;color:var(--muted);margin-bottom:22px;max-width:780px}
+  .note{font-family:var(--font-m);font-size:11.5px;line-height:1.6;color:var(--muted);background:rgba(124,58,237,.06);
+    border:1px solid rgba(124,58,237,.15);border-radius:10px;padding:12px 16px;margin-bottom:26px;max-width:900px}
+  .note b{color:var(--violet)}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:30px}
+  .fact{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .fact strong{display:block;font-family:var(--font-d);font-size:24px;letter-spacing:-.02em}
+  .fact span{font-family:var(--font-m);font-size:10.5px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{font-family:var(--font-m);font-size:12px;padding:9px 16px;border-radius:100px;border:1px solid var(--border);
+    background:var(--paper);color:var(--text2);cursor:pointer}
+  .tabs button:hover{border-color:var(--violet);color:var(--violet)}
+  .tabs button[aria-selected=true]{background:var(--text);color:#fff;border-color:var(--text)}
+  .panel{background:var(--paper);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 8px 30px -14px rgba(15,23,42,.1)}
+  .panel[hidden]{display:none}
+  h2{font-family:var(--font-d);font-size:18px;margin-bottom:6px}
+  .sub{font-family:var(--font-m);font-size:11.5px;color:var(--dim);margin-bottom:16px;line-height:1.6}
+  .row{display:flex;gap:8px;margin-bottom:12px}
+  input[type=text],textarea,select{width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:10px;font-family:var(--font-b);
+    font-size:14px;background:var(--bg);color:var(--text);outline:none}
+  input:focus,textarea:focus{border-color:var(--violet);background:#fff;box-shadow:0 0 0 4px rgba(124,58,237,.08)}
+  textarea{min-height:84px;resize:vertical}
+  .go{padding:0 20px;background:var(--text);color:#fff;border:none;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;min-height:44px}
+  .go:hover{background:#000}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .chips button{font-family:var(--font-m);font-size:11px;padding:6px 12px;border-radius:100px;border:1px solid var(--border);background:var(--paper);color:var(--text2);cursor:pointer}
+  .chips button:hover{border-color:var(--violet);color:var(--violet)}
+  .lbl{font-family:var(--font-m);font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;font-weight:600;color:var(--violet);margin:18px 0 8px}
+  .pass{border:1px solid var(--border);border-left:3px solid var(--violet);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:#fff;font-size:13.5px;white-space:pre-wrap}
+  .pass .meta{font-family:var(--font-m);font-size:10.5px;color:var(--dim);margin-bottom:6px;display:flex;gap:12px;flex-wrap:wrap}
+  mark{background:rgba(124,58,237,.16);color:inherit;border-radius:3px;padding:0 2px}
+  .none{padding:14px;border:1px dashed var(--border2);border-radius:10px;color:var(--muted);font-size:13.5px}
+  pre.sql{background:#0a0e1a;color:#e2e8f0;padding:16px 18px;border-radius:12px;font-family:var(--font-m);font-size:12.5px;line-height:1.65;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+  table.data{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-top:10px}
+  table.data th{background:var(--bg);text-align:left;padding:9px 12px;font-family:var(--font-m);font-size:11px;text-transform:uppercase;color:var(--muted)}
+  table.data td{padding:9px 12px;border-top:1px solid var(--border);font-family:var(--font-m);font-size:12.5px}
+  .bar{height:8px;border-radius:99px;background:rgba(124,58,237,.1);overflow:hidden;min-width:80px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#0284c7)}
+  .cand{border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .cand header{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px;font-weight:600;font-size:14px}
+  .cand header span{font-family:var(--font-m);font-size:12px;color:var(--violet)}
+  .terms{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .terms span{font-family:var(--font-m);font-size:10.5px;padding:3px 9px;border-radius:99px}
+  .terms .y{background:rgba(5,150,105,.1);color:#047857} .terms .n{background:rgba(225,29,72,.08);color:#be123c}
+  .ok{color:var(--emerald);font-weight:700} .bad{color:var(--rose);font-weight:700}
+  .verdict{padding:12px 14px;border-radius:10px;font-family:var(--font-m);font-size:12.5px;margin-top:12px}
+  .verdict.ok{background:rgba(5,150,105,.08)} .verdict.bad{background:rgba(225,29,72,.07)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px} @media(max-width:760px){.cols{grid-template-columns:1fr}.row{flex-direction:column}}
+  .cmp{width:100%;border-collapse:collapse;font-size:13px}
+  .cmp th,.cmp td{padding:10px 12px;border-top:1px solid var(--border);text-align:left;vertical-align:top}
+  .cmp th{font-family:var(--font-m);font-size:11px;text-transform:uppercase;color:var(--muted);border-top:0}
+  .cmp td:first-child{font-weight:600;white-space:nowrap}
+  .flow{font-family:var(--font-m);font-size:12px;line-height:1.7;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;overflow-x:auto;white-space:pre}
+  .foot{margin-top:28px;display:flex;gap:20px;flex-wrap:wrap}
+  .foot a{font-family:var(--font-m);font-size:12.5px;color:var(--violet);text-decoration:none} .foot a:hover{text-decoration:underline}
+  .limits li{margin-left:18px;margin-bottom:6px;font-size:13.5px;color:var(--text2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="../#projects" class="backlink">← Back to portfolio</a>
+  <span class="tag"><b>RamanaSoft internship project</b> · Python · LangChain</span>
+  <h1>LangChain <em>RAG Studio</em></h1>
+  <p class="lead">One Python package with four retrieval and LLM workflows: document Q&amp;A, guarded text-to-SQL, resume matching and retrieval evaluation. It ships a no-key offline mode and the original LangChain + OpenAI path. This page runs the offline mode in your browser.</p>
+  <div class="note"><b>What is real here.</b> The handbook, resumes, evaluation questions and SQL reports come from the repository. The database was generated by the project’s own seeded <code>sample_data.py</code> (500 synthetic customers and 500 synthetic loan applicants) and the report results were produced by running the project’s five SQL reports on it. The ranking, scoring and SQL-validation code on this page is a JavaScript port of the Python in <code>offline.py</code> and <code>sql_qa.py</code>. <b>Differences:</b> the handbook is split by paragraph here (the app uses 1,000-character chunks with 200 overlap), and the model-backed path (FAISS + BM25 + LLM) is <i>not</i> running: it needs an OpenAI API key. All data is synthetic or fictional.</div>
+
+  <div class="facts">
+    <div class="fact"><strong>4</strong><span>workflows</span></div>
+    <div class="fact"><strong>2</strong><span>modes · offline + OpenAI</span></div>
+    <div class="fact"><strong>36</strong><span>test functions</span></div>
+    <div class="fact"><strong>10</strong><span>gold questions</span></div>
+    <div class="fact"><strong>0</strong><span>API calls on this page</span></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="doc">Document Q&amp;A</button>
+    <button role="tab" aria-selected="false" data-t="sql">SQL analytics</button>
+    <button role="tab" aria-selected="false" data-t="guard">SQL safety guard</button>
+    <button role="tab" aria-selected="false" data-t="res">Resume match</button>
+    <button role="tab" aria-selected="false" data-t="eval">Retrieval evaluation</button>
+    <button role="tab" aria-selected="false" data-t="arch">Architecture</button>
+  </div>
+
+  <!-- DOC -->
+  <section class="panel" id="p-doc">
+    <h2>Document Q&amp;A · extractive</h2>
+    <div class="sub">Fictional “Northwind Cloud” support handbook · ranked by keyword overlap · every answer is copied verbatim from a source passage</div>
+    <div class="row"><input type="text" id="dq" value="What is the API rate limit?" aria-label="Question"/><button class="go" id="dgo">Search documents</button></div>
+    <div class="chips" id="dchips"></div>
+    <div id="dout"></div>
+  </section>
+
+  <!-- SQL -->
+  <section class="panel" id="p-sql" hidden>
+    <h2>SQL analytics · allow-listed read-only reports</h2>
+    <div class="sub">Offline mode maps a question to one of five predefined reports. Arbitrary text-to-SQL needs the LLM path. Results below were produced by running each report on the project’s generated SQLite database.</div>
+    <div class="row"><input type="text" id="sq" value="Which region has the highest average balance?" aria-label="Question"/><button class="go" id="sgo">Run SQL report</button></div>
+    <div class="chips" id="schips"></div>
+    <div id="sout"></div>
+  </section>
+
+  <!-- GUARD -->
+  <section class="panel" id="p-guard" hidden>
+    <h2>SQL safety guard · the validator from the LLM path</h2>
+    <div class="sub">In the model-backed workflow the LLM proposes SQL and <code>validate_sql()</code> must accept it before anything runs. This is a port of that function: one SELECT/WITH statement, no write or DDL keywords, comments and string literals neutralised, a row limit enforced. The README states that it is defence in depth, not a replacement for database permissions.</div>
+    <div class="row"><input type="text" id="gq" value="SELECT 1; DROP TABLE customers" aria-label="SQL to validate"/><button class="go" id="ggo">Validate</button></div>
+    <div class="chips" id="gchips"></div>
+    <div id="gout"></div>
+  </section>
+
+  <!-- RESUME -->
+  <section class="panel" id="p-res" hidden>
+    <h2>Resume match · transparent keyword overlap</h2>
+    <div class="sub">Six synthetic resumes. The offline score is the share of job terms found in each resume, with matched and missing terms shown. It is decision support only and never a hiring recommendation.</div>
+    <textarea id="rq" aria-label="Job description">Python, SQL, data analysis, Power BI</textarea>
+    <div class="row" style="margin-top:10px"><button class="go" id="rgo">Find matching resumes</button></div>
+    <div id="rout"></div>
+  </section>
+
+  <!-- EVAL -->
+  <section class="panel" id="p-eval" hidden>
+    <h2>Retrieval evaluation · hit-rate@k and MRR@k</h2>
+    <div class="sub">The project’s metric, run live over its 10 gold questions. A hit means a passage containing the expected keyword appears in the top k results. This measures retrieval only, not answer quality.</div>
+    <div class="row" style="align-items:center"><label for="ek" style="font-family:var(--font-m);font-size:12px">k =</label>
+      <select id="ek" style="max-width:90px"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div>
+    <div id="eout"></div>
+    <div class="note" style="margin-top:18px;margin-bottom:0"><b>Read this honestly.</b> This number is for the <i>lexical baseline in this browser demo</i> on a ~2 KB fictional handbook, where each question shares distinctive words with its answer. It shows the evaluation harness working, not that retrieval is solved. The project’s hybrid retriever (FAISS embeddings + BM25 + reciprocal-rank fusion) uses the same metric via <code>rag eval</code>, but needs an API key and was not run for this page.</div>
+  </section>
+
+  <!-- ARCH -->
+  <section class="panel" id="p-arch" hidden>
+    <h2>Architecture &amp; engineering</h2>
+    <div class="sub">Two execution paths behind one interface. Offline logic never pretends to be an LLM, and the original API code was kept.</div>
+    <table class="cmp">
+      <tr><th>Workflow</th><th>Offline demo (no key)</th><th>LangChain + OpenAI</th></tr>
+      <tr><td>Document Q&amp;A</td><td>Keyword-ranked extractive passages from PDF / TXT / MD</td><td>Embeddings → FAISS + BM25 → reciprocal-rank fusion → grounded LLM answer with [n] citations</td></tr>
+      <tr><td>SQL analytics</td><td>Five allow-listed read-only reports on SQLite</td><td>Structured SQL via Pydantic → validator → read-only connection → one retry on DB error → LLM summary of returned rows</td></tr>
+      <tr><td>Resume search</td><td>Keyword overlap, matched / missing terms</td><td>Semantic ranking + structured assessment (skills, experience, fit score, strengths, gaps), human review required</td></tr>
+      <tr><td>LangChain basics</td><td>Placeholder only</td><td>LCEL chains, streaming, structured output, list parsing</td></tr>
+      <tr><td>Evaluation</td><td>This page (lexical baseline)</td><td>Hit-rate@k and MRR@k for the hybrid retriever</td></tr>
+    </table>
+    <div class="lbl">Model-backed RAG path</div>
+    <div class="flow">PDF / TXT / MD → load → RecursiveCharacterTextSplitter (1000 / 200) → embeddings → FAISS index (saved)
+Question → dense search ┐
+                         ├→ reciprocal-rank fusion (score = Σ 1/(60 + rank)) → numbered context → LLM → answer + sources
+Question → BM25 search  ┘                      "I could not find that in the provided documents." if context lacks it</div>
+    <div class="lbl">Engineering practices</div>
+    <ul class="limits">
+      <li>Package layout with <code>src/</code>, a <code>rag</code> CLI (<code>ingest</code>, <code>ask</code>, <code>sql</code>, <code>resumes</code>, <code>eval</code>, <code>init-db</code>) and two Streamlit apps.</li>
+      <li>36 pytest test functions across four test files, designed around fake LLM and embedding objects so tests need no paid API call.</li>
+      <li>Ruff lint and format checks plus a GitHub Actions workflow on Python 3.10 and 3.12; a preflight script; MIT licence.</li>
+      <li>The original notebooks were refactored: ingestion split from querying, structured output instead of free-text parsing, and an unrestricted MySQL <code>root</code> chain replaced by a guarded read-only design.</li>
+    </ul>
+    <div class="lbl">Known limitations (from the README)</div>
+    <ul class="limits">
+      <li>Offline retrieval is lexical: synonyms and paraphrases can be missed.</li>
+      <li>Scanned or image-only PDFs need OCR, which is not included.</li>
+      <li>Offline SQL covers only five report patterns.</li>
+      <li>Retrieval evaluation does not measure answer faithfulness.</li>
+    </ul>
+  </section>
+
+  <div class="foot">
+    <a href="https://github.com/Shaiksameenasulthana/LangChain-RAG-Projects" target="_blank" rel="noopener">View code on GitHub →</a>
+    <a href="../#/work/langchain-rag-studio">Read the case study →</a>
+  </div>
+</div>
+
+<script>
+const DATA = {"reports": [{"name": "average balance by region", "sql": "SELECT region, ROUND(AVG(balance), 2) AS average_balance FROM customers GROUP BY region ORDER BY average_balance DESC LIMIT 100", "desc": "Average customer balance grouped by region.", "triggers": ["average balance", "highest average balance", "region"], "columns": ["region", "average_balance"], "rows": [["Wales", 9553.26], ["Scotland", 7741.52], ["England", 7651.05], ["Northern Ireland", 6958.46]]}, {"name": "customer count", "sql": "SELECT COUNT(*) AS customer_count FROM customers", "desc": "Total number of customers.", "triggers": ["customer count", "how many customers", "number of customers"], "columns": ["customer_count"], "rows": [[500]]}, {"name": "high-risk applicants by state", "sql": "SELECT state, COUNT(*) AS high_risk_applicants FROM loan_applicants WHERE risk_flag = 1 GROUP BY state ORDER BY high_risk_applicants DESC LIMIT 100", "desc": "High-risk loan applicants grouped by state.", "triggers": ["high risk", "risk applicants", "risk by state"], "columns": ["state", "high_risk_applicants"], "rows": [["Kerala", 18], ["Maharashtra", 17], ["Karnataka", 16], ["Tamil Nadu", 14], ["Bihar", 14], ["Punjab", 11], ["Gujarat", 11]]}, {"name": "average income by state", "sql": "SELECT state, ROUND(AVG(income), 2) AS average_income FROM loan_applicants GROUP BY state ORDER BY average_income DESC LIMIT 100", "desc": "Average applicant income grouped by state.", "triggers": ["average income", "income by state"], "columns": ["state", "average_income"], "rows": [["Bihar", 94074.24], ["Tamil Nadu", 88499.14], ["Maharashtra", 88187.68], ["Gujarat", 86389.11], ["Karnataka", 85113.33], ["Kerala", 81057.67], ["Punjab", 78752.0]]}, {"name": "customers by job classification", "sql": "SELECT job_classification, COUNT(*) AS customers FROM customers GROUP BY job_classification ORDER BY customers DESC LIMIT 100", "desc": "Customer counts by job classification.", "triggers": ["job classification", "customers by job"], "columns": ["job_classification", "customers"], "rows": [["Blue Collar", 268], ["White Collar", 232]]}], "handbook": "# Northwind Cloud Support Handbook (fictional sample document)\n\nThis handbook is an invented example used to demonstrate the document Q&A pipeline.\nNorthwind Cloud is not a real company.\n\n## Refunds and cancellations\n\nCustomers may request a full refund within 30 days of the initial purchase of any annual plan.\nMonthly plans are not refundable, but they can be cancelled at any time and remain active until\nthe end of the billing period. Refunds are issued to the original payment method within 7\nbusiness days. Enterprise contracts follow the terms in their signed agreement instead.\n\n## Support hours and channels\n\nStandard support is available Monday to Friday, 9:00 to 18:00 UTC, through email and the in-app\nchat widget. Premium customers also receive 24/7 phone support on the dedicated line. The target\nfirst-response time is 4 business hours for Standard plans and 30 minutes for Premium plans.\n\n## Severity levels\n\n- Severity 1: the production service is completely unavailable. Response within 30 minutes,\n  with updates every hour until resolved.\n- Severity 2: a major feature is degraded but a workaround exists. Response within 2 hours.\n- Severity 3: a minor issue or a general question. Response within 1 business day.\n\n## Data retention and security\n\nCustomer data is encrypted at rest using AES-256 and in transit using TLS 1.3. Backups are taken\nevery 6 hours and retained for 35 days. After an account is closed, customer data is permanently\ndeleted within 90 days. Northwind Cloud completes an independent security audit once a year.\n\n## Account limits\n\nThe Starter plan includes 3 team members and 10 GB of storage. The Growth plan includes 25 team\nmembers and 500 GB of storage. Additional storage can be purchased in 100 GB blocks. API requests\nare limited to 600 per minute per workspace; requests above the limit receive an HTTP 429 response.\n\n## Escalation\n\nIf a ticket has not received a response within its target time, customers can escalate it by\nreplying with the word ESCALATE. Escalated tickets are reviewed by the on-call support manager.\n", "resumes": [{"file": "resume_01_asha_verma.txt", "text": "Asha Verma\nEmail: asha.verma@example.com | Location: Pune, India (synthetic sample resume)\n\nSUMMARY\nData analyst with 4 years of experience turning business data into dashboards and decisions.\n\nEXPERIENCE\nData Analyst, BrightRetail (2021-2025)\n- Built Power BI dashboards tracking sales, returns and inventory for 120 stores.\n- Wrote SQL (PostgreSQL) queries and automated weekly reports with Python and pandas.\n- Ran A/B tests on promotions and presented results to the merchandising team.\n\nSKILLS\nSQL, Python, pandas, Power BI, Excel, A/B testing, data cleaning, statistics\n\nEDUCATION\nB.Sc. Statistics, Example University of Pune\n"}, {"file": "resume_02_daniel_okoye.txt", "text": "Daniel Okoye\nEmail: daniel.okoye@example.com | Location: Lagos, Nigeria (synthetic sample resume)\n\nSUMMARY\nMachine learning engineer with 6 years of experience shipping NLP and recommendation models.\n\nEXPERIENCE\nSenior ML Engineer, Finlytics (2022-2025)\n- Fine-tuned transformer models for document classification; deployed with FastAPI and Docker.\n- Built a retrieval-augmented generation (RAG) assistant over internal policy documents using\n  LangChain, FAISS and OpenAI embeddings.\n- Set up MLflow experiment tracking and CI pipelines on GitHub Actions.\nML Engineer, ShopStream (2019-2022)\n- Trained recommendation models in PyTorch and served them on AWS.\n\nSKILLS\nPython, PyTorch, LangChain, RAG, FAISS, FastAPI, Docker, AWS, MLflow, NLP\n\nEDUCATION\nM.Sc. Computer Science, Example Institute of Technology\n"}, {"file": "resume_03_mei_tanaka.txt", "text": "Mei Tanaka\nEmail: mei.tanaka@example.com | Location: Osaka, Japan (synthetic sample resume)\n\nSUMMARY\nFrontend developer with 5 years of experience building accessible React applications.\n\nEXPERIENCE\nFrontend Developer, PixelWorks (2020-2025)\n- Built component libraries in React and TypeScript used by 8 product teams.\n- Improved page load time by 40% through code splitting and image optimisation.\n- Wrote end-to-end tests with Playwright and led accessibility (WCAG) audits.\n\nSKILLS\nJavaScript, TypeScript, React, CSS, Playwright, accessibility, Figma\n\nEDUCATION\nB.Eng. Information Engineering, Example University of Osaka\n"}, {"file": "resume_04_carlos_mendes.txt", "text": "Carlos Mendes\nEmail: carlos.mendes@example.com | Location: Lisbon, Portugal (synthetic sample resume)\n\nSUMMARY\nData engineer with 7 years of experience designing batch and streaming pipelines.\n\nEXPERIENCE\nData Engineer, LogiMove (2018-2025)\n- Designed Airflow pipelines moving 2 TB per day into a Snowflake warehouse.\n- Built Kafka streaming jobs in Python and Spark for real-time shipment tracking.\n- Wrote dbt models and data-quality tests; reduced failed loads by 70%.\n\nSKILLS\nPython, SQL, Apache Airflow, Spark, Kafka, Snowflake, dbt, AWS, Terraform\n\nEDUCATION\nB.Sc. Computer Science, Example University of Lisbon\n"}, {"file": "resume_05_priya_nair.txt", "text": "Priya Nair\nEmail: priya.nair@example.com | Location: Kochi, India (synthetic sample resume)\n\nSUMMARY\nJunior data scientist with 1.5 years of experience in predictive modelling and text analytics.\n\nEXPERIENCE\nData Scientist, HealthBridge (2024-2025)\n- Built a scikit-learn model predicting appointment no-shows (AUC 0.81).\n- Created a sentiment analysis pipeline on patient feedback using Python and spaCy.\n- Presented findings with Tableau dashboards to clinic managers.\n\nSKILLS\nPython, scikit-learn, pandas, spaCy, SQL, Tableau, statistics, NLP\n\nEDUCATION\nM.Sc. Data Science, Example University of Kerala\n"}, {"file": "resume_06_tom_hughes.txt", "text": "Tom Hughes\nEmail: tom.hughes@example.com | Location: Leeds, United Kingdom (synthetic sample resume)\n\nSUMMARY\nDevOps engineer with 8 years of experience running cloud infrastructure at scale.\n\nEXPERIENCE\nLead DevOps Engineer, CloudNest (2017-2025)\n- Managed Kubernetes clusters on AWS serving 50 million requests per day.\n- Wrote Terraform modules and GitHub Actions pipelines used across 30 services.\n- Introduced monitoring with Prometheus and Grafana, cutting incident response time in half.\n\nSKILLS\nKubernetes, Docker, Terraform, AWS, CI/CD, Prometheus, Grafana, Linux, Python\n\nEDUCATION\nB.Sc. Software Engineering, Example University of Leeds\n"}], "gold": [{"question": "How long do I have to ask for a refund on an annual plan?", "expected_keyword": "30 days"}, {"question": "Can monthly plans be refunded?", "expected_keyword": "not refundable"}, {"question": "What encryption does Northwind use for stored data?", "expected_keyword": "AES-256"}, {"question": "How often are backups taken?", "expected_keyword": "every 6 hours"}, {"question": "How fast is the first response for Premium customers?", "expected_keyword": "30 minutes"}, {"question": "How many team members does the Growth plan include?", "expected_keyword": "25 team"}, {"question": "What is the API rate limit?", "expected_keyword": "600 per minute"}, {"question": "What happens when the API limit is exceeded?", "expected_keyword": "429"}, {"question": "How do I escalate a ticket that was not answered in time?", "expected_keyword": "ESCALATE"}, {"question": "When is customer data deleted after closing an account?", "expected_keyword": "90 days"}]};
+
+const STOP = new Set(["the","a","an","and","or","is","are","what","how","which","who","when","where","does","do","for","to","of","in","on","with","me","about","please","tell"]);
+const tok = s => (s.toLowerCase().match(/[a-z0-9_]+/g) || []).filter(w => !STOP.has(w) && w.length > 1);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  ['doc','sql','guard','res','eval','arch'].forEach(t => $('p-' + t).hidden = t !== b.dataset.t);
+}));
+function chips(id, list, input, run) {
+  $(id).innerHTML = list.map((q, i) => `<button type="button" data-i="${i}">${esc(q)}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { $(input).value = list[b.dataset.i]; run(); }));
+}
+
+/* ---------- Document Q&A (port of offline.answer_documents) ---------- */
+const CHUNKS = DATA.handbook.split(/\n\n+/).map(c => c.trim()).filter(Boolean);
+function rankChunks(question) {
+  const q = new Set(tok(question)), ranked = [];
+  CHUNKS.forEach((c, i) => {
+    const words = tok(c), counts = {};
+    words.forEach(w => counts[w] = (counts[w] || 0) + 1);
+    let overlap = 0; q.forEach(t => overlap += counts[t] || 0);
+    if (overlap) ranked.push({ score: overlap / Math.max(1, Math.pow(words.length, .35)), i, overlap });
+  });
+  ranked.sort((a, b) => b.score - a.score || a.i - b.i);
+  return ranked;
+}
+function hl(text, terms) {
+  return esc(text).replace(/[A-Za-z0-9_]+/g, w => terms.has(w.toLowerCase()) ? `<mark>${w}</mark>` : w);
+}
+function runDoc() {
+  const question = $('dq').value, terms = new Set(tok(question)), ranked = rankChunks(question).slice(0, 4);
+  if (!ranked.length) { $('dout').innerHTML = '<div class="none">I could not find that in the provided documents.</div>'; return; }
+  $('dout').innerHTML = `<div class="lbl">Top passages (verbatim, ${CHUNKS.length} chunks searched)</div>` + ranked.map((r, n) =>
+    `<div class="pass"><div class="meta"><span>[${n + 1}] northwind_support_handbook.md</span><span>score ${r.score.toFixed(3)}</span><span>${r.overlap} term hit${r.overlap > 1 ? 's' : ''}</span></div>${hl(CHUNKS[r.i], terms)}</div>`).join('');
+}
+$('dgo').onclick = runDoc; $('dq').addEventListener('keydown', e => e.key === 'Enter' && runDoc());
+chips('dchips', ['What is the API rate limit?', 'What is the refund period?', 'How do I escalate a ticket?', 'What encryption does Northwind use?', 'What is the capital of France?'], 'dq', runDoc);
+
+/* ---------- SQL reports (port of offline.query_database_offline) ---------- */
+function runSql() {
+  const q = $('sq').value.toLowerCase();
+  const rep = DATA.reports.find(r => r.triggers.some(t => q.includes(t)));
+  if (!rep) { $('sout').innerHTML = '<pre class="sql">-- No matching offline report</pre><div class="none" style="margin-top:10px">I can’t map that question to one of the built-in offline reports. Try asking about average balance by region, customer count, high-risk applicants by state, average income by state, or job classification.</div>'; return; }
+  const num = v => typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : esc(String(v));
+  $('sout').innerHTML = `<div class="lbl">Report</div><div>${esc(rep.desc)}</div><div class="lbl">SQL (read-only connection)</div><pre class="sql">${esc(rep.sql)}</pre>` +
+    `<div class="lbl">Result · ${rep.rows.length} row${rep.rows.length > 1 ? 's' : ''}</div><table class="data"><tr>${rep.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>` +
+    rep.rows.map(r => `<tr>${r.map(num).map(v => `<td>${v}</td>`).join('')}</tr>`).join('') + '</table>';
+}
+$('sgo').onclick = runSql; $('sq').addEventListener('keydown', e => e.key === 'Enter' && runSql());
+chips('schips', ['Which region has the highest average balance?', 'How many customers are there?', 'Show high-risk applicants by state.', 'What is the average income by state?', 'Show customers by job classification.', 'Delete all customers'], 'sq', runSql);
+
+/* ---------- SQL safety guard (port of sql_qa.validate_sql) ---------- */
+const FORBIDDEN = /\b(insert|update|delete|drop|alter|create|replace|truncate|attach|detach|pragma|grant|revoke|merge|call|exec|execute|vacuum|reindex)\b/i;
+const LIMIT_END = /\blimit\s+\d+(\s+offset\s+\d+)?\s*$/i;
+function validateSql(sql, maxRows = 100) {
+  const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, ' ');
+  const cleaned = strip(sql).replace(/'(?:[^']|'')*'/g, "''").trim().replace(/;+$/, '').trim();
+  if (!cleaned) throw new Error('Empty query.');
+  if (cleaned.includes(';')) throw new Error('Multiple statements are not allowed.');
+  if (!/^(select|with)\b/i.test(cleaned)) throw new Error('Only SELECT queries are allowed.');
+  const m = cleaned.match(FORBIDDEN); if (m) throw new Error('Forbidden keyword in query: ' + m[0].toUpperCase());
+  const original = strip(sql).trim().replace(/;+$/, '').trim();
+  return LIMIT_END.test(cleaned) ? original : `SELECT * FROM (${original}) AS _limited LIMIT ${maxRows}`;
+}
+function runGuard() {
+  try { const safe = validateSql($('gq').value); $('gout').innerHTML = `<div class="verdict ok"><span class="ok">✓ Accepted.</span> Executed as:</div><pre class="sql" style="margin-top:8px">${esc(safe)}</pre>`; }
+  catch (e) { $('gout').innerHTML = `<div class="verdict bad"><span class="bad">✗ Rejected (UnsafeSQLError).</span> ${esc(e.message)}</div>`; }
+}
+$('ggo').onclick = runGuard; $('gq').addEventListener('keydown', e => e.key === 'Enter' && runGuard());
+chips('gchips', ['SELECT region, AVG(balance) FROM customers GROUP BY region', 'SELECT 1; DROP TABLE customers', 'DELETE FROM customers', "SELECT 'drop table x' AS note", 'SELECT 1 /* ; */ ; DELETE FROM customers', 'WITH t AS (SELECT * FROM customers) SELECT COUNT(*) FROM t LIMIT 5'], 'gq', runGuard);
+
+/* ---------- Resume match (port of offline.match_resumes_offline) ---------- */
+function runRes() {
+  const job = new Set(tok($('rq').value));
+  if (!job.size) { $('rout').innerHTML = '<div class="none" style="margin-top:12px">Enter a job description or skills.</div>'; return; }
+  const results = DATA.resumes.map(r => {
+    const body = new Set(tok(r.text)), matched = [...job].filter(t => body.has(t)).sort(), missing = [...job].filter(t => !body.has(t)).sort();
+    const name = (r.text.match(/^([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)\s*$/m) || [])[1] || r.file;
+    return { file: r.file, name, score: Math.round(100 * matched.length / Math.max(1, job.size)), matched: matched.slice(0, 20), missing: missing.slice(0, 20) };
+  }).sort((a, b) => b.score - a.score || a.file.localeCompare(b.file));
+  $('rout').innerHTML = `<div class="lbl">Ranked by keyword overlap · ${job.size} job terms</div>` + results.map(r =>
+    `<div class="cand"><header><b>${esc(r.name)} <small style="font-weight:400;color:var(--dim)">· ${esc(r.file)}</small></b><span>${r.score}%</span></header><div class="bar"><i style="width:${r.score}%"></i></div>` +
+    `<div class="terms">${r.matched.map(t => `<span class="y">✓ ${esc(t)}</span>`).join('')}${r.missing.map(t => `<span class="n">✗ ${esc(t)}</span>`).join('')}</div></div>`).join('') +
+    '<div class="sub" style="margin-top:8px">Keyword overlap only; review the original resume before making any decision.</div>';
+}
+$('rgo').onclick = runRes;
+
+/* ---------- Retrieval evaluation (port of evaluate.evaluate_retrieval) ---------- */
+function runEval() {
+  const k = +$('ek').value; let hits = 0, rr = 0;
+  const rows = DATA.gold.map(g => {
+    const order = rankChunks(g.question).slice(0, k).map(r => r.i);
+    const pos = order.findIndex(i => CHUNKS[i].toLowerCase().includes(g.expected_keyword.toLowerCase())) + 1;
+    if (pos) { hits++; rr += 1 / pos; }
+    return `<tr><td>${esc(g.question)}</td><td>${esc(g.expected_keyword)}</td><td>${pos ? `<span class="ok">✓ rank ${pos}</span>` : '<span class="bad">✗ miss</span>'}</td></tr>`;
+  });
+  const n = DATA.gold.length;
+  $('eout').innerHTML = `<div class="facts"><div class="fact"><strong>${hits}/${n}</strong><span>hit-rate@${k} · ${(100 * hits / n).toFixed(0)}%</span></div><div class="fact"><strong>${(rr / n).toFixed(2)}</strong><span>MRR@${k}</span></div><div class="fact"><strong>${CHUNKS.length}</strong><span>chunks searched</span></div></div>` +
+    `<table class="data"><tr><th>Question</th><th>Expected keyword</th><th>Result</th></tr>${rows.join('')}</table>`;
+}
+$('ek').onchange = runEval;
+
+runDoc(); runSql(); runGuard(); runRes(); runEval();
+</script>
+</body>
+</html>
